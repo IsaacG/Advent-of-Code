@@ -1,4 +1,4 @@
-"""Everyone Codes Day N."""
+"""Everyone Codes, 2025 Day 6."""
 
 import collections
 import math
