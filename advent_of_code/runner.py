@@ -1,5 +1,6 @@
 #!/bin/python
 
+import json
 import os
 import pathlib
 import sys
@@ -12,11 +13,9 @@ from lib import running
 
 class Runner(running.Runner):
 
-    def session(self):
-        cookie = (pathlib.Path(os.getenv("XDG_DATA_HOME")) / "cookies/aoc").read_text().strip()
-        session = requests.Session()
-        session.cookies.set("session", cookie.removeprefix("session="))
-        return session
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.session = running.CachedSession("aoc", "session")
 
     def solutions_path(self) -> pathlib.Path:
         """Return the solution file."""
@@ -36,13 +35,46 @@ class Runner(running.Runner):
     def download_input(self, year: int, day: int, part: int) -> str | None:
         """Download the input."""
         url = f"https://adventofcode.com/{year}/day/{day}/input"
-        resp = self.session().get(url)
-        resp.raise_for_status()
-        return resp.text
+        return self.session.get(url)
+
+    def get_tests(self, part: int, module: types.Module) -> list[tuple]:
+        got = super().get_tests(part, module)
+        if got:
+            return got
+        year, day = self.year, self.day
+
+        # Try loading tests from tests.json
+        test_file = pathlib.Path(f"{self.year}/tests.json")
+        tests = {}
+        if test_file.exists():
+            tests = json.loads(test_file.read_text())
+            part_tests = tests.get(str(self.day), {}).get(str(part), None)
+            if part_tests:
+                return part_tests
+
+        url = f"https://adventofcode.com/{year}/day/{day}"
+        plaintext = self.session.get(url)
+        examples = [i.strip() for i in etree.HTML(plaintext).xpath('//pre/code/text()')]
+        solutions = []
+        for p in etree.HTML(plaintext).xpath("//article/p"):
+            blocks = p.xpath("code/em | em/code")
+            if blocks:
+                solutions.append(blocks[-1].text)
+
+        examples_and_solutions = [
+            [i, examples[0], solution]
+            for i, solution in enumerate(solutions, 1)
+            if i == part
+        ]
+
+        # Update tests.json
+        tests.setdefault(str(self.day), {})[str(part)] = examples_and_solutions
+        test_file.write_text(json.dumps(tests, indent=2) + "\n")
+        return examples_and_solutions
 
     def submit_solution(self, year: int, day: int, solutions: list[int | str]) -> str:
-        session = self.session()
-        resp = session.get(f'https://adventofcode.com/{self.year}/day/{self.day}')
+        session = self.session
+        resp = session.get(f'https://adventofcode.com/{self.year}/day/{self.day}', force=True)
         resp.raise_for_status()
         et = etree.HTML(resp.text)
 
