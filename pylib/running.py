@@ -200,4 +200,33 @@ class Runner:
             print(datetime.datetime.now().strftime(f"== {count:02} == %H:%M:%S =="))
             self.run_day(check, solve, test, submit, formatter)
 
+
+class CachedSession:
+
+    def __init__(self, filename: str, cookiename: str):
+        cookie = (pathlib.Path(os.getenv("XDG_DATA_HOME")) / "cookies" / filename).read_text().strip()
+        self.session = requests.Session()
+        self.session.cookies.set(cookiename, cookie)
+        self.filename = filename
+
+    def cachefile(self, url: str) -> pathlib.Path():
+        return pathlib.Path(os.getenv("XDG_CACHE_HOME")) / "http" / self.filename / url.replace("/", "_")
+
+    def get(self, url: str, *, force: bool = False) -> str:
+        cache = self.cachefile(url)
+        if not force and cache.exists():
+            return cache.read_text()
+        resp = self.session.get(url)
+        resp.raise_for_status()
+        cache.write_text(resp.text)
+        return resp.text
+
+    def getjson(self, url: str, *args, **kwargs) -> dict:
+        return json.loads(self.get(url, *args, **kwargs))
+
+    def post(self, *args, **kwargs):
+        return self.session.post(*args, **kwargs)
+
+
+
 # vim:ts=4:sw=4:expandtab
