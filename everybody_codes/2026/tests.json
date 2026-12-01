@@ -1,0 +1,441 @@
+{
+  "1": {
+    "3": [
+      [
+        3,
+        "3,11,12,16,24,25",
+        "61"
+      ]
+    ],
+    "1": [
+      [
+        1,
+        "3,11,12,16,24,25",
+        "11"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "3,11,12,16,24,25",
+        "9"
+      ]
+    ]
+  },
+  "2": {
+    "3": [
+      [
+        3,
+        "3>1 1>2 1<5 4<2 3>5\n2>1 2<5 3>1 4>3 2<4 5<3\n5>1 3<4 1>2 3>5",
+        "122157"
+      ]
+    ],
+    "1": [
+      [
+        1,
+        "4<3 2<5 3>1 1>2 1<5 4<1 3>2 4<2 3>5 4<5\n4>1 2>1 3>2 1<5 4>5 2<5 3>1 4>3 2<4 5<3\n5>1 5>2 4>1 2<4 3>2 3<4 1>2 3>5 1<3 4>5",
+        "122157"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "2<5 3>1 1>2 1<5 4<1 3>2 4<2 3>5 4<5\n2>1 3>2 1<5 4>5 2<5 3>1 4>3 2<4 5<3\n5>1 5>2 4>1 3>2 3<4 1>2 3>5 1<3 4>5",
+        "122157"
+      ]
+    ]
+  },
+  "3": {
+    "3": [
+      [
+        3,
+        "ISO2-3 23\nISO2-61 149\nISO2-978 99\nISO2-5887 5923\nISO2-76988 123749\nISO2-435657 929977\nISO2-3949 870737",
+        "50987"
+      ]
+    ],
+    "1": [
+      [
+        1,
+        "ISO-3210 7654\nISO-8742 2468\nISO-1111 1111",
+        "1478"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "ISO-3210 7654\nISO-8742 2468\nISO-1 1111\nISO-13 777\nISO-34 140856\nISO-789 2465112\nISO-2341 945",
+        "1161463"
+      ]
+    ]
+  },
+  "4": {
+    "3": [
+      [
+        3,
+        "id=2 quest=1 part=1 time=100\nid=4 quest=2 part=1 time=150\nid=1 quest=2 part=1 time=140\nid=1 quest=1 part=2 time=180\nid=2 quest=2 part=1 time=130\nid=4 quest=1 part=1 time=110\nid=1 quest=2 part=2 time=210\nid=2 quest=2 part=2 time=240\nid=1 quest=2 part=3 time=330\nid=2 quest=1 part=2 time=170\nid=3 quest=1 part=1 time=90\nid=4 quest=1 part=2 time=175\nid=3 quest=2 part=1 time=120\nid=1 quest=1 part=1 time=120\nid=3 quest=2 part=2 time=220\nid=2 quest=2 part=3 time=350\nid=3 quest=1 part=2 time=160",
+        "2998"
+      ],
+      [
+        3,
+        "id=2 quest=1 part=1 time=90\nid=4 quest=2 part=1 time=150\nid=1 quest=2 part=1 time=130\nid=1 quest=1 part=2 time=180\nid=2 quest=2 part=1 time=130\nid=4 quest=1 part=1 time=110\nid=1 quest=2 part=2 time=210\nid=2 quest=2 part=2 time=220\nid=1 quest=2 part=3 time=330\nid=2 quest=1 part=2 time=170\nid=3 quest=1 part=1 time=90\nid=4 quest=1 part=2 time=170\nid=3 quest=2 part=1 time=120\nid=1 quest=1 part=1 time=120\nid=3 quest=2 part=2 time=220\nid=2 quest=2 part=3 time=350\nid=3 quest=1 part=2 time=170",
+        "3004"
+      ]
+    ],
+    "1": [
+      [
+        1,
+        "id=1 quest=1 part=1 time=187\nid=3 quest=1 part=1 time=413\nid=5 quest=1 part=3 time=744\nid=2 quest=1 part=3 time=745\nid=4 quest=1 part=2 time=558\nid=1 quest=1 part=2 time=299\nid=1 quest=1 part=3 time=362\nid=4 quest=1 part=3 time=1268\nid=4 quest=1 part=1 time=457\nid=5 quest=1 part=1 time=257\nid=2 quest=1 part=1 time=192\nid=3 quest=1 part=3 time=1168\nid=5 quest=1 part=2 time=346\nid=3 quest=1 part=2 time=455\nid=2 quest=1 part=2 time=562",
+        "27598"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "id=2 quest=1 part=1 time=100\nid=4 quest=2 part=1 time=150\nid=1 quest=2 part=1 time=140\nid=1 quest=1 part=2 time=180\nid=2 quest=2 part=1 time=130\nid=4 quest=1 part=1 time=110\nid=1 quest=2 part=2 time=210\nid=2 quest=2 part=2 time=240\nid=1 quest=2 part=3 time=330\nid=2 quest=1 part=2 time=170\nid=3 quest=1 part=1 time=90\nid=4 quest=1 part=2 time=175\nid=3 quest=2 part=1 time=120\nid=1 quest=1 part=1 time=120\nid=3 quest=2 part=2 time=220\nid=2 quest=2 part=3 time=350\nid=3 quest=1 part=2 time=160",
+        "6470"
+      ]
+    ]
+  },
+  "5": {
+    "3": [
+      [
+        3,
+        "010100100100001101000\n111101001000001110000\n101111011000101010011\n001000101010000100000\n000110100110011001100\n000001110111111000000\n101100010101011110000\n001101100000001010011\n001001001111010001001\n100011011110011010101\n001100101110010010000",
+        "14"
+      ]
+    ],
+    "1": [
+      [
+        1,
+        "010100100100001101000\n111101001000001110000\n101111011000101010011\n001000101010000100000\n000110100110011001100\n000001110111111000000\n101100010101011110000\n001101100000001010011\n001001001111010001001\n100011011110011010101\n001100101110010010000",
+        "137"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "010100100100001101000\n111101001000001110000\n101111011000101010011\n001000101010000100000\n000110100110011001100\n000001110111111000000\n101100010101011110000\n001101100000001010011\n001001001111010001001\n100011011110011010101\n001100101110010010000",
+        "69"
+      ]
+    ]
+  },
+  "6": {
+    "3": [
+      [
+        3,
+        "MEAL:BRDS,CAKE,DOUG\nBRDS:DOUG,FLWR\nCAKE:DOUG,FLWR,NULLv2,NULLv3\nDOUG:FLWR,YSTS,SLTT,NULLv1\nFLWR:BRDS,DOUG\nYSTS:SPCS\nSOUP:BRDS,CAKE,DOUG,FLWR",
+        "3"
+      ]
+    ],
+    "1": [
+      [
+        1,
+        "BRDS:FLWR,SLTT,YSTS\nFLWR:SLTT,YSTS\nSLTT:YSTS,MLKK,BTTR\nNULL:BRDS,FLWR,SLTT\nYSTS:BRDS,FLWR\nMLKK:SPCS,NULL\nHNYN:BRDS,FLWR,SLTT,YSTS",
+        "7"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "BRDS:FLWR,SLTT,YSTS\nFLWR:SLTT,YSTS\nSLTT:YSTS,MLKK,BTTR\nNULL:BRDS,FLWR,SLTT\nYSTS:BRDS,FLWR\nMLKK:SPCS,NULL\nHNYN:BRDS,FLWR,SLTT,YSTS",
+        "6"
+      ]
+    ]
+  },
+  "7": {
+    "3": [
+      [
+        3,
+        "id=1, energy=5, connections=2,5,7\nid=2, energy=9, connections=6,7\nid=3, energy=3, connections=4\nid=4, energy=8, connections=3\nid=5, energy=1, connections=6,7\nid=6, energy=7, connections=1,7\nid=7, energy=6, connections=5",
+        "187"
+      ]
+    ],
+    "1": [
+      [
+        1,
+        "id=1, energy=5, connections=2,5,7\nid=2, energy=9, connections=6,7\nid=3, energy=3, connections=4\nid=4, energy=8, connections=3\nid=5, energy=1, connections=6,7\nid=6, energy=7, connections=1,7\nid=7, energy=6, connections=5",
+        "102"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "id=1, energy=5, connections=2,5,7\nid=2, energy=9, connections=6,7\nid=3, energy=3, connections=4\nid=4, energy=8, connections=3\nid=5, energy=1, connections=6,7\nid=6, energy=7, connections=1,7\nid=7, energy=6, connections=5",
+        "1316"
+      ],
+      [
+        2,
+        "id=1, energy=5, connections=2,3,5,7\nid=2, energy=9, connections=1,3,4,5,6,7\nid=3, energy=3, connections=1,2,4,6,7\nid=4, energy=8, connections=1,2,7\nid=5, energy=1, connections=2,3,4,6\nid=6, energy=7, connections=1,2,3,4\nid=7, energy=6, connections=1,2,4,6",
+        "1214633"
+      ]
+    ]
+  },
+  "8": {
+    "3": [
+      [
+        3,
+        "....1.9.6.1.7....\n...9.2.3.3.8.1...\n..7.8.3.5.1.4.3..\n.4.6.7.4.1.1.8.9.\n4.5.3.6.5.8.9.4.9\n.9.5.1.5.6.2.8.9.\n..7.7.6.4.6.2.4..\n...9.3.8.3.8.4...\n....1.6.6.2.8....",
+        "899889"
+      ]
+    ],
+    "1": [
+      [
+        1,
+        "....1.9.6.1.7....\n...9.2.3.3.8.1...\n..7.8.3.5.1.4.3..\n.4.6.7.4.1.1.8.9.\n4.5.3.6.5.8.9.4.9\n.9.5.1.5.6.2.8.9.\n..7.7.6.4.6.2.4..\n...9.3.8.3.8.4...\n....1.6.6.2.8....",
+        "32"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "....1.9.6.1.7....\n...9.2.3.3.8.1...\n..7.8.3.5.1.4.3..\n.4.6.7.4.1.1.8.9.\n4.5.3.6.5.8.9.4.9\n.9.5.1.5.6.2.8.9.\n..7.7.6.4.6.2.4..\n...9.3.8.3.8.4...\n....1.6.6.2.8....",
+        "187"
+      ]
+    ]
+  },
+  "9": {
+    "3": [],
+    "1": [
+      [
+        1,
+        "id=1, growth=3, limit=10\nid=2, growth=5, limit=20\nid=3, growth=7, limit=30",
+        "27"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "id=1, growth=3, limit=10\nid=2, growth=5, limit=20\nid=3, growth=7, limit=30",
+        "42"
+      ]
+    ]
+  },
+  "20": {
+    "1": [
+      [
+        1,
+        "5 - 4 = 9 - 8\n2 + 1 = 3 + 0\n6 + 7 = 4 + 9\n1 + 2 = 3 + 4",
+        "75"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "10 + 2A = 13 + 27\n98 - 54 = 76 - 32\n10 + 12 = 30 - 9\n20 - 10 = 5 + 5",
+        "101"
+      ]
+    ],
+    "3": [
+      [
+        3,
+        "1 + 1 = 5 - 1\n1 + 1 = 3 - 3\n0 - 1 = 1 + 7\n1 + 1 = 1 - 6\n1 + 1 = 2 - 1\n1 + 1 = 5 + 7\n1 + 4 = 9 - 9\n1 + 1 = 2 + 9\n1 + 1 = 1 + 2",
+        "125"
+      ],
+      [
+        3,
+        "4469 - 5934 = 1631 - 2AA7\n8471 - 2276 = 4510 + 2736\nA767 - 6104 = 1825 + 2538\n9961 + 1140 = 5963 + 2974\n9188 - 406A = 3598 + 1533\n96A6 - 1606 = 4676 - 3524\n9114 - 15A2 = 5258 + 2371\n7023 - 2209 = 1433 + 3436\n921A - 2696 = 2A91 + 3688\n8492 - 2055 = 4186 + 3260\n1234 + 4567 = 8901 + 2345",
+        "693"
+      ]
+    ]
+  },
+  "11": {
+    "1": [
+      [
+        1,
+        "portals: 10\n\n5 10\n2 7",
+        "60"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "portals: 10\n\n5 10\n2 7",
+        "6"
+      ]
+    ],
+    "3": [
+      [
+        3,
+        "portals: 32\n\n1 10\n20 30\n15 29\n13 10",
+        "854"
+      ],
+      [
+        3,
+        "portals: 64\n\n1 40\n3 35\n5 42\n7 50",
+        "9634"
+      ]
+    ]
+  },
+  "12": {
+    "1": [
+      [
+        1,
+        "........#.\n.##.......\n.##..####.\n.##..####.\n.....####.\n.###......",
+        "7"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "........#.\n.##.......\n.##..####.\n.#...#....\n.....#....\n.####.....",
+        "6"
+      ],
+      [
+        2,
+        "...............................\n.####....#####..#######........\n.####....#####..#######........\n.####....#####..#######........\n.........#####.......##........\n.........########....##........\n.........########....##........\n...............................\n.######....#.....#.....###.....\n...........#...........###.....\n...........#......########.....\n...........#......########.....\n...........#......########.....\n..................########.....\n...............................",
+        "23"
+      ]
+    ],
+    "3": [
+      [
+        3,
+        "........#.\n.##.......\n.##..####.\n.#...#..#.\n.....####.\n.###......",
+        "8"
+      ],
+      [
+        3,
+        "..............................\n.##########....##.....#######.\n.##########.##.##..#..#######.\n.####..####.##.##.....#.#####.\n.##########.##.#####..#.#####.\n.##########.##........#######.\n..............................\n.##########..################.\n.##########..#..............#.\n.#######..#..#..............#.\n.#######..#..################.\n.##########..################.\n..............................",
+        "29"
+      ],
+      [
+        3,
+        "..............................\n.############################.\n.##...................###.###.\n.##..################.###.###.\n.##..######.........#.###.###.\n.##..################.###.###.\n.##...................###.###.\n.##..####################.###.\n.##..####################.###.\n.##.......................###.\n.############################.\n..............................",
+        "16"
+      ]
+    ]
+  },
+  "14": {
+    "1": [
+      [
+        1,
+        "AAAEEEFFFF\nAADDDDDGFF\nBACDDIGGFF\nBABBIIIGGH\nBBBBIIIIHH",
+        "67"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "AAAEEEFFFF\nAADDDDDGFF\nBACDDIGGFF\nBABBIIIGGH\nBBBBIIIIHH",
+        "12"
+      ],
+      [
+        2,
+        "IIIIIILOHHHHHHHHGGGGGQSRRRRKKK\nIIIIIILOOHHHHHHGGXGGGQSRRRRKKK\nPPPPILLLOOOODDHBGGGGGQSSRRRKKK\nPPZPLLLLFFOODDBBBBGGQQQSSRKKKK\nPPPPLLLLFFFONDDDBBMGGQQSSKKJJJ\nPPPCCCCCCFFONNDDMMMGQQQSSSKJJJ\nPCCCCCCCCFFNNDDDDMAAQQQSSSKKJJ\nPPCCECCCFFNNNNDADMAATQTTSSSJJJ\nPPEEEEECCFFNNAAAMMATTTTTSTSSSJ\nPPEEEEEEEFFNNNAAAAAATTTTTTSSJJ",
+        "63"
+      ]
+    ],
+    "3": [
+      [
+        3,
+        "AAAEEEFFFF\nAADDDDDGFF\nBACDDIGGFF\nBABBIIIGGH\nBBBBIIIIHH",
+        "0"
+      ],
+      [
+        3,
+        "IIIIIILOHHHHHHHHGGGGGQSRRRRKKK\nIIIIIILOOHHHHHHGGXGGGQSRRRRKKK\nPPPPILLLOOOODDHBGGGGGQSSRRRKKK\nPPZPLLLLFFOODDBBBBGGQQQSSRKKKK\nPPPPLLLLFFFONDDDBBMGGQQSSKKJJJ\nPPPCCCCCCFFONNDDMMMGQQQSSSKJJJ\nPCCCCCCCCFFNNDDDDMAAQQQSSSKKJJ\nPPCCECCCFFNNNNDADMAATQTTSSSJJJ\nPPEEEEECCFFNNAAAMMATTTTTSTSSSJ\nPPEEEEEEEFFNNNAAAAAATTTTTTSSJJ",
+        "21"
+      ]
+    ]
+  },
+  "16": {
+    "1": [
+      [
+        1,
+        "RRGGBBGRRGGBBG",
+        "3"
+      ],
+      [
+        1,
+        "BBRGGRRGBBRGGBRGBBRRBRRRBGGRRRBGBGGBBRGGRRGBBRGGBRGBBRRBRRRBGGRRRBGBGG",
+        "26"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "RRYGYBYG",
+        "1053"
+      ]
+    ],
+    "3": [
+      [
+        3,
+        "RRYGGYBBYG",
+        "135154"
+      ]
+    ]
+  },
+  "17": {
+    "1": [
+      [
+        1,
+        "####.######\n#.#.##..#..\n##.##.##..#\n#.#.###.###\n#.###.###.#\n###.##.#.##",
+        "21"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "####.######\n#.#.##..#..\n##.##.##..#\n#.#.###.###\n#.###.###.#\n###.##.#.##",
+        "94"
+      ]
+    ],
+    "3": [
+      [
+        3,
+        "####.######\n#.#.##..#..\n##.##.##..#\n#.#.###.###\n#.###.###.#\n###.##.#.##",
+        "31"
+      ]
+    ]
+  },
+  "18": {
+    "1": [
+      [
+        1,
+        "x=0 y=5\nx=5 y=7\nx=6 y=8\nx=7 y=1\nx=8 y=3\nx=10 y=6\nx=15 y=3\nx=18 y=4",
+        "96"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "x=0 y=5 width=1\nx=1 y=4 width=3\nx=5 y=3 width=2\nx=7 y=9 width=1\nx=8 y=8 width=1\nx=9 y=9 width=3\nx=12 y=3 width=1\nx=16 y=7 width=1\nx=19 y=3 width=5\nx=25 y=5 width=1\nx=29 y=1 width=2\nx=31 y=6 width=1",
+        "205"
+      ]
+    ],
+    "3": []
+  },
+  "19": {
+    "1": [
+      [
+        1,
+        "CCCCC\nMMMMM\nYYYYY\nKKKKK\nCCMYY\n\nCMYKC\nCMYKC\nCMYKC\nCMYKC\nCMYKC",
+        "144"
+      ]
+    ],
+    "2": [
+      [
+        2,
+        "CCCCC\nMMMMM\nYYYYY\nKKKKK\nCCMYY\n\n14231\n14231\n14231\n14231\n14231",
+        "180"
+      ]
+    ],
+    "3": [
+      [
+        3,
+        "CCMM\nYYKK",
+        "18"
+      ],
+      [
+        3,
+        "CCCMMM\nCCMMYY\nCCCYKK\nCMMYYK",
+        "343"
+      ],
+      [
+        3,
+        "CCCCYMMM\nCCMMMYYY\nCCCYYYMM\nMMCCCYYY\nYYYMMMCC\nCCYYMMKK\nMMYYCCKK\nYYYCCMMM",
+        "8000"
+      ]
+    ]
+  }
+}
