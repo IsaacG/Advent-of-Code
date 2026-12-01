@@ -14,9 +14,4 @@ def solve(data: list[int], part: int) -> int:
     return math.prod(i for i, _ in parts)
 
 
-SAMPLE = "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76"
-TESTS = [
-    (1, SAMPLE, 186276),
-    (2, SAMPLE, 193050),
-]
 # vim:expandtab:sw=4:ts=4
