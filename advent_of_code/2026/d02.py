@@ -3,47 +3,42 @@
 from __future__ import annotations
 
 import collections
-import functools
-import itertools
-import logging
-import math
-import re
-
 from lib import aoc
+
+COLORS = "roygbv" * 2
 
 
 def solve(data: str, part: int) -> int:
-    # print("\n".join(["==="] + [f"{k}={v!r}" for k, v in locals().items()] + ["==="]))
-    # return (part1 if part == 1 else part2)(data)
-    COLORS = "roygbvroygbvroygbvroyg"
-    dist = {i: {} for i in set(COLORS)}
-    for i in set(COLORS):
+    """Compute how far the robot travels."""
+    # Compute the direct distance from one color to another.
+    distance = {i: {} for i in set(COLORS)}
+    for i in distance:
         s = COLORS.index(i)
-        for j in set(COLORS):
+        for j in distance:
             e = COLORS.index(j, s + 1)
-            dist[i][j] = e - s
+            distance[i][j] = e - s
 
-    def p1(data):
-        cur = "r"
-        total = 0
-        for i in data:
-            total += dist[cur][i]
-            cur = i
-        return total
+    position = "r"
+    total = 0
 
     if part == 1:
-        return p1(data)
+        # Move from position to position.
+        for next_position in data:
+            total += distance[position][next_position]
+            position = next_position
+        return total
 
-    # brute force?
-    # return max(p1(i) for i in itertools.permutations(data))
-    cur = "r"
-    total = 0
+    # Track the unused positions with a Counter.
     options = collections.Counter(data)
     while any(options.values()):
-        pick = max((i for i in dist if options[i]), key=lambda x: dist[cur][x])
+        # Pick the position farthest away.
+        pick = max(
+            (next_position for next_position in distance if options[next_position]),
+            key=lambda x: distance[position][x],
+        )
         options[pick] -= 1
-        total += dist[cur][pick]
-        cur = pick
+        total += distance[position][pick]
+        position = pick
     return total
 
 
