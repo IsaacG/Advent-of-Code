@@ -1,5 +1,5 @@
 #!/bin/python
-"""Advent of Code, 2026 day 1: Dusty Shed."""
+"""Advent of Code, 2026 Day 1: Dusty Shed."""
 from __future__ import annotations
 
 import collections
