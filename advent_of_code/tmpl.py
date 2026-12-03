@@ -1,5 +1,5 @@
 #!/bin/python
-"""Advent of Code, ${title}."""
+"""Advent of Code, 2026 Day N: ${title}."""
 from __future__ import annotations
 
 import collections
@@ -11,7 +11,6 @@ import re
 
 from lib import aoc
 
-InputType = list[list[str]]
 log = logging.info
 
 DEBUG = True
@@ -36,7 +35,7 @@ DEBUG = True
 # max_x, max_y = width - 1, height - 1
 
 
-def solve(data: InputType, part: int) -> int:
+def solve(data: str, part: int) -> int:
     print("\n".join(["==="] + [f"{k}={v!r}" for k, v in locals().items()] + ["==="]))
     # return (part1 if part == 1 else part2)(data)
     return None
@@ -71,8 +70,14 @@ def xinput_parser(self, data: str) -> InputType:
         for line in data.splitlines()
     ]
 
-SAMPLE = """\
-"""
+SAMPLE = ["""\
+""", """\
+""", """\
+""", """\
+""", """\
+""", """\
+""",
+]
 TESTS = [
     (1, SAMPLE[0], None),
     (2, SAMPLE[0], None),
