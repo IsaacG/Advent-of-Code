@@ -19,10 +19,10 @@ type Day09 struct {
 }
 
 func (q *Day09) valid(a, b []int) bool {
-	left := helpers.Min(a[0], b[0])
-	right := helpers.Max(a[0], b[0])
-	top := helpers.Min(a[1], b[1])
-	bottom := helpers.Max(a[1], b[1])
+	left := min(a[0], b[0])
+	right := max(a[0], b[0])
+	top := min(a[1], b[1])
+	bottom := max(a[1], b[1])
 	for _, wall := range q.walls {
 		if wall.top < bottom && wall.bottom > top && wall.left < right && wall.right > left {
 			return false
@@ -47,10 +47,10 @@ func (q *Day09) Solve(part int) string {
 
 	for i := 0; i < len(points)-1; i++ {
 		wall := day09Wall{
-			helpers.Min(points[i][0], points[i+1][0]), // smaller x
-			helpers.Max(points[i][0], points[i+1][0]), // bigger x
-			helpers.Min(points[i][1], points[i+1][1]), // smaller y
-			helpers.Max(points[i][1], points[i+1][1]), // bigger y
+			min(points[i][0], points[i+1][0]), // smaller x
+			max(points[i][0], points[i+1][0]), // bigger x
+			min(points[i][1], points[i+1][1]), // smaller y
+			max(points[i][1], points[i+1][1]), // bigger y
 		}
 		q.walls = append(q.walls, wall)
 	}

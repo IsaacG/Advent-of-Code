@@ -43,7 +43,7 @@ func (p *Day05) Solve(part int) string {
 			total += 1 + closed - open
 			open, closed = pair[0], pair[1]
 		} else {
-			closed = helpers.Max(closed, pair[1])
+			closed = max(closed, pair[1])
 		}
 	}
 	total += 1 + closed - open

@@ -208,22 +208,6 @@ func Sum(i []int) int {
 	return total
 }
 
-// Max is max.
-func Max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
-}
-
-// Min is min.
-func Min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
 // Abs is abs.
 func Abs(a int) int {
 	if a < 0 {
