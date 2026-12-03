@@ -30,7 +30,7 @@ type Day24 struct {
 }
 
 // SetInput handles input for this solver.
-func (p *Day24) SetInput(data string) {
+func (p *Day24) Parse(data string) {
 	lines := strings.Split(data, "\n")
 	for _, line := range lines {
 		ports := strings.Split(line, "/")
@@ -75,8 +75,7 @@ func (p *Day24) build(start int, components []magneticComponent) (int, int, int)
 }
 
 // Solve returns the solution for one part.
-func (p *Day24) Solve(data string, part int) string {
-	p.SetInput(data)
+func (p *Day24) Solve(part int) string {
 	strongest, longest, _ := p.build(0, p.components)
 	var result int
 	if part == 1 {

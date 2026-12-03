@@ -9,19 +9,13 @@ const (
 	target = 2020
 )
 
-func check(err error) {
-	if err != nil {
-		panic(err)
-	}
-}
-
 // Day01 solves 2020/01.
 type Day01 struct {
 	nums map[int]bool
 }
 
 // SetInput handles input for this solver.
-func (p *Day01) SetInput(data string) {
+func (p *Day01) Parse(data string) {
 	p.nums = make(map[int]bool)
 	for _, s := range strings.Split(string(data), "\n") {
 		if s == "" {
@@ -34,7 +28,7 @@ func (p *Day01) SetInput(data string) {
 
 func (p *Day01) partOne() int {
 	for n := range p.nums {
-		if _, has := p.nums[target-n]; has != false {
+		if _, has := p.nums[target-n]; has {
 			return n * (target - n)
 		}
 	}
@@ -44,7 +38,7 @@ func (p *Day01) partTwo() int {
 	for n := range p.nums {
 		for o := range p.nums {
 			t := target - n - o
-			if _, has := p.nums[t]; has != false {
+			if _, has := p.nums[t]; has {
 				return n * o * t
 			}
 		}
@@ -53,8 +47,7 @@ func (p *Day01) partTwo() int {
 }
 
 // Solve returns the solution for one part.
-func (p *Day01) Solve(data string, part int) string {
-	p.SetInput(data)
+func (p *Day01) Solve(part int) string {
 	m := []func() int{p.partOne, p.partTwo}[part-1]
 	return helpers.Itoa(m())
 }

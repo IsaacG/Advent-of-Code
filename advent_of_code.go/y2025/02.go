@@ -13,7 +13,7 @@ type Day02 struct {
 }
 
 // SetInput handles input for this solver.
-func (p *Day02) SetInput(data string) {
+func (p *Day02) Parse(data string) {
 	if p.pairs != nil {
 		return
 	}
@@ -24,8 +24,7 @@ func (p *Day02) SetInput(data string) {
 }
 
 // Solve returns the solution for one part.
-func (p *Day02) Solve(data string, part int) string {
-	p.SetInput(data)
+func (p *Day02) Solve(part int) string {
 	total := 0
 	pattern := `^(\d+)\1$`
 	if part == 2 {
@@ -43,5 +42,5 @@ func (p *Day02) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 2, &Day02{})
+	helpers.AocRegister(year, 2, &Day02{})
 }

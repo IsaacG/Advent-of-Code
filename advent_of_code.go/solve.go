@@ -8,6 +8,7 @@ import (
 	_ "isaacgood.com/aoc/y2020"
 	_ "isaacgood.com/aoc/y2024"
 	_ "isaacgood.com/aoc/y2025"
+	_ "isaacgood.com/aoc/y2026"
 	"os"
 	"time"
 )

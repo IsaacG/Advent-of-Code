@@ -1,18 +1,16 @@
 package y2025
 
-import (
-	"isaacgood.com/aoc/helpers"
-	"strings"
-)
+import "isaacgood.com/aoc/helpers"
 
 // Day06 solves 2025/06.
 type Day06 struct {
+	helpers.AutoParse
 	op      map[string]func(int, int) int
 	initial map[string]int
 }
 
 // Solve returns the solution for one part.
-func (p *Day06) Solve(data string, part int) string {
+func (p *Day06) Solve(part int) string {
 	p.op = map[string]func(int, int) int{
 		"+": func(a, b int) int { return a + b },
 		"*": func(a, b int) int { return a * b },
@@ -21,11 +19,11 @@ func (p *Day06) Solve(data string, part int) string {
 		"+": 0,
 		"*": 1,
 	}
-	return []func(string) string{p.p1, p.p2}[part-1](data)
+	return []func() string{p.p1, p.p2}[part-1]()
 }
 
-func (p *Day06) p1(data string) string {
-	lines := helpers.ParseMultiWordsPerLine(data)
+func (p *Day06) p1() string {
+	lines := p.MWords
 	maxLine := len(lines) - 1
 	var total int
 	for col := range len(lines[0]) {
@@ -39,8 +37,8 @@ func (p *Day06) p1(data string) string {
 	return helpers.Itoa(total)
 }
 
-func (p *Day06) p2(data string) string {
-	lines := strings.Split(data, "\n")
+func (p *Day06) p2() string {
+	lines := p.Lines
 	maxLine := len(lines) - 1
 
 	var colStarts []int
@@ -81,5 +79,5 @@ func (p *Day06) p2(data string) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 6, &Day06{})
+	helpers.AocRegister(year, 6, &Day06{})
 }

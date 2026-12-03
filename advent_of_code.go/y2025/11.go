@@ -16,6 +16,7 @@ type dpArgs struct {
 
 // Day11 solves 2025/11.
 type Day11 struct {
+	helpers.AutoParse
 	dp    map[dpArgs]uint64
 	graph map[string][]string
 }
@@ -46,9 +47,9 @@ func (q *Day11) paths(args dpArgs) uint64 {
 }
 
 // Solve returns the solution for one part.
-func (q *Day11) Solve(data string, part int) string {
+func (q *Day11) Solve(part int) string {
 	graph := make(map[string][]string)
-	for _, line := range strings.Split(data, "\n") {
+	for _, line := range strings.Split(q.Raw, "\n") {
 		nodes := strings.Fields(strings.Replace(line, ":", "", 1))
 		graph[nodes[0]] = nodes[1:]
 	}

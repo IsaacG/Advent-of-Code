@@ -14,7 +14,9 @@ import (
 const inf = 10000000
 
 // Day10 solves 2025/10.
-type Day10 struct{}
+type Day10 struct {
+	helpers.AutoParse
+}
 
 // parseLine parses a line into the target (lights for p1, joltage for p2) and the button outputs.
 func (q *Day10) parseLine(line string, part int) ([]int, [][]int) {
@@ -47,7 +49,7 @@ func (bp d10ButtonPushes) key() string {
 
 // d10ButtonPushes returns a new push with a button added.
 func (bp d10ButtonPushes) withButton(button []int, part int) d10ButtonPushes {
-	newPushes := d10ButtonPushes {
+	newPushes := d10ButtonPushes{
 		pushes: bp.pushes + 1,
 		counts: slices.Clone(bp.counts),
 	}
@@ -132,9 +134,9 @@ func (q *Day10) solveOne(jolts []int, combos []d10ButtonPushes) int {
 }
 
 // Solve returns the solution for one part.
-func (q *Day10) Solve(data string, part int) string {
+func (q *Day10) Solve(part int) string {
 	total := 0
-	for _, line := range strings.Split(data, "\n") {
+	for _, line := range q.Lines {
 		jolts, buttons := q.parseLine(line, part)
 		combos := d10ButtonCombiner{buttons, len(jolts)}.allCombos(part)
 		total += q.solveOne(jolts, combos)
@@ -143,5 +145,5 @@ func (q *Day10) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 10, &Day10{})
+	helpers.AocRegister(year, 10, &Day10{})
 }

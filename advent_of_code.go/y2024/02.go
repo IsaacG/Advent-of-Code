@@ -6,7 +6,7 @@ import (
 
 // Day02 solves 2024/02.
 type Day02 struct {
-	reports [][]int
+	helpers.AutoParse
 }
 
 func (p *Day02) safe(data []int) bool {
@@ -24,7 +24,7 @@ func (p *Day02) safe(data []int) bool {
 // Function partOne computes the abs diff of the sorted elements.
 func (p *Day02) partOne() int {
 	total := 0
-	for _, report := range p.reports {
+	for _, report := range p.MNumbers {
 		if p.safe(report) {
 			total++
 		}
@@ -35,7 +35,7 @@ func (p *Day02) partOne() int {
 // Function partTwo returns the sum of the product of elements in the first list and the count in the second list.
 func (p *Day02) partTwo() int {
 	total := 0
-	for _, report := range p.reports {
+	for _, report := range p.MNumbers {
 		for idx := 0; idx < len(report); idx++ {
 			partial := []int{}
 			partial = append(partial, report[:idx]...)
@@ -50,12 +50,11 @@ func (p *Day02) partTwo() int {
 }
 
 // Solve returns the solution for one part.
-func (p *Day02) Solve(data string, part int) string {
-	p.reports = helpers.ParseMultiNumbersPerLine(data)
+func (p *Day02) Solve(part int) string {
 	m := []func() int{p.partOne, p.partTwo}[part-1]
 	return itoa(m())
 }
 
 func init() {
-	helpers.AocRegister(2024, 2, &Day02{})
+	helpers.AocRegister(year, 2, &Day02{})
 }

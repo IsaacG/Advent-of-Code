@@ -8,15 +8,17 @@ import (
 )
 
 // Day04 solves 2025/04.
-type Day04 struct{}
+type Day04 struct {
+	helpers.AutoParse
+}
 
 // Solve returns the solution for one part.
-func (p *Day04) Solve(data string, part int) string {
+func (p *Day04) Solve(part int) string {
 	papers := sets.NewSet[helpers.Location]()
-	for y, line := range strings.Split(data, "\n") {
+	for y, line := range strings.Split(p.Raw, "\n") {
 		for x, char := range line {
 			if char == '@' {
-				papers.Add(helpers.Location{x, y})
+				papers.Add(helpers.Location{X: x, Y: y})
 			}
 		}
 	}
@@ -49,5 +51,5 @@ func (p *Day04) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 4, &Day04{})
+	helpers.AocRegister(year, 4, &Day04{})
 }

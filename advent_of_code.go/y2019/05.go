@@ -7,12 +7,13 @@ import (
 
 // Day005solves 2019/05.
 type Day05 struct {
+	helpers.AutoParse
 }
 
 // Solve returns the solution for one part.
-func (q *Day05) Solve(data string, part int) string {
-	i, o:= make(chan int, 1), make(chan int, 1)
-	ic := NewIntCode(data, IO(i, o))
+func (q *Day05) Solve(part int) string {
+	i, o := make(chan int, 1), make(chan int, 1)
+	ic := NewIntCode(q.Raw, IO(i, o))
 	go ic.run()
 	if part == 1 {
 		i <- 1
@@ -30,7 +31,6 @@ func (q *Day05) Solve(data string, part int) string {
 			}
 		}
 	}
-	return helpers.Itoa(output)
 }
 
 func init() {

@@ -4,7 +4,7 @@ import "isaacgood.com/aoc/helpers"
 
 // Day17 solves 2017/17.
 type Day17 struct {
-	steps int
+	helpers.AutoParse
 }
 
 type node struct {
@@ -44,10 +44,9 @@ func partTwo(step int) int {
 }
 
 // Solve returns the solution for one part.
-func (p *Day17) Solve(data string, part int) string {
-	p.steps = helpers.Atoi(data)
+func (p *Day17) Solve(part int) string {
 	m := []func(int) int{partOne, partTwo}[part-1]
-	return helpers.Itoa(m(p.steps))
+	return helpers.Itoa(m(p.Number))
 }
 
 func init() {

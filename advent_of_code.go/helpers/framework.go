@@ -2,8 +2,8 @@ package helpers
 
 import (
 	"fmt"
-	"io/ioutil"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -11,7 +11,8 @@ import (
 
 // Solver is able to solve the puzzle for a day.
 type Solver interface {
-	Solve(string, int) string
+	Parse(string)
+	Solve(int) string
 }
 
 // Puzzle is the challenge for a day.
@@ -95,13 +96,17 @@ func GetAocPuzzle(id AocID) *AocPuzzle {
 	return &AocPuzzle{id, input, solutions, parts, solver}
 }
 
+func GetPuzzleFor(year, day int) *AocPuzzle {
+	return GetAocPuzzle(AocID{year, day})
+}
+
 func AocRegister(year, day int, solver Solver) {
 	AocPuzzles[AocID{year, day}] = solver
 }
 
 // LoadFile returns the contents of a file.
 func LoadFile(filename string) string {
-	data, err := ioutil.ReadFile(filename)
+	data, err := os.ReadFile(filename)
 	if err != nil {
 		panic("Failed to read solutions file")
 	}
@@ -109,16 +114,27 @@ func LoadFile(filename string) string {
 }
 
 // Check checks if a Solver can solve a puzzle.
+func (p *AocPuzzle) Parse() {
+	p.solver.Parse(p.input)
+}
+
+func (p *AocPuzzle) Solve(part int) {
+	p.solver.Solve(part)
+}
+
 func (p *AocPuzzle) Check() {
 	for part := 1; part <= p.parts; part++ {
 		start := time.Now()
 		want := p.want[part-1]
-		got := p.solver.Solve(p.input, part)
+		p.solver.Parse(p.input)
+		parsingElapsed := time.Since(start)
+		start = time.Now()
+		got := p.solver.Solve(part)
 		elapsed := time.Since(start)
 		if got == want {
-			fmt.Printf("%d/%02d.%d PASSED!  %15s\n", p.year, p.day, part, elapsed)
+			fmt.Printf("%d/%02d.%d PASSED!  %15s (%15s)\n", p.year, p.day, part, elapsed, parsingElapsed)
 		} else {
-			fmt.Printf("%d/%02d.%d FAILED!  %15s\n", p.year, p.day, part, elapsed)
+			fmt.Printf("%d/%02d.%d FAILED!  %15s (%15s)\n", p.year, p.day, part, elapsed, parsingElapsed)
 			fmt.Printf(" => want %s but got %s\n", want, got)
 		}
 	}
@@ -134,7 +150,7 @@ func (id AocID) readData() string {
 func (id AocID) loadSolutions() ([]string, error) {
 	filename := fmt.Sprintf("../advent_of_code/solutions/%d.txt", id.year)
 	day := fmt.Sprintf("%02d", id.day)
-	data, err := ioutil.ReadFile(filename)
+	data, err := os.ReadFile(filename)
 	if err != nil {
 		panic("Failed to read file")
 	}
@@ -144,16 +160,17 @@ func (id AocID) loadSolutions() ([]string, error) {
 			continue
 		}
 		words := strings.Split(line, " ")
-		if words[0] == day {
+		switch words[0] {
+		case day:
 			return words[1:], nil
-		} else if words[0] == day + ".1" {
+		case day + ".1":
 			solutions = append(solutions, words[1])
-		} else if words[0] == day + ".2" {
+		case day + ".2":
 			solutions = append(solutions, words[1])
 		}
 	}
 	if len(solutions) > 0 {
 		return solutions, nil
 	}
-	return nil, fmt.Errorf("Failed to load solutions")
+	return nil, fmt.Errorf("failed to load solutions")
 }

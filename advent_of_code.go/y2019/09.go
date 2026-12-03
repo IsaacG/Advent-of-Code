@@ -1,18 +1,17 @@
 package y2019
 
-import (
-	"isaacgood.com/aoc/helpers"
-)
+import "isaacgood.com/aoc/helpers"
 
 // Day 09 solves 2019/09.
 type Day09 struct {
+	helpers.AutoParse
 }
 
 // Solve returns the solution for one part.
-func (q *Day09) Solve(data string, part int) string {
+func (q *Day09) Solve(part int) string {
 	i, o := make(chan int, 1), make(chan int)
 	i <- part
-	ic := NewIntCode(data, IO(i, o))
+	ic := NewIntCode(q.Raw, IO(i, o))
 	go ic.run()
 	return helpers.Itoa(<-o)
 }

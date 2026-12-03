@@ -10,6 +10,7 @@ import (
 
 // Day08 solves 2025/08.
 type Day08 struct {
+	helpers.AutoParse
 	circuits sets.Set[sets.Set[[3]int]]
 }
 
@@ -47,9 +48,13 @@ func (q *Day08) circuitWith(a [3]int) (sets.Set[[3]int], bool) {
 	return circuit, false
 }
 
+func (q *Day08) Parse(data string) {
+	q.AutoParse.Parse(strings.ReplaceAll(data, ",", " "))
+}
+
 // Solve returns the solution for one part.
-func (q *Day08) Solve(data string, part int) string {
-	lines := helpers.ParseMultiNumbersPerLine(strings.ReplaceAll(data, ",", " "))
+func (q *Day08) Solve(part int) string {
+	lines := q.MNumbers
 	boxes := make([][3]int, len(lines))
 	numBoxes := len(boxes)
 	for i, line := range lines {
@@ -99,5 +104,5 @@ func (q *Day08) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 8, &Day08{})
+	helpers.AocRegister(year, 8, &Day08{})
 }

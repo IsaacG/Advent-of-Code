@@ -26,9 +26,8 @@ const (
 
 type simulation struct {
 	*helpers.Robot
-	nodes     map[helpers.Location]virusState
-	infected  int
-	nextState map[virusState]virusState
+	nodes    map[helpers.Location]virusState
+	infected int
 }
 
 func (s *simulation) run(steps int, states map[virusState]virusState) {
@@ -38,12 +37,12 @@ func (s *simulation) run(steps int, states map[virusState]virusState) {
 		if !ok {
 			state = clean
 		}
-		s.Direction.Rotate(rotations[state])
+		s.Rotate(rotations[state])
 		s.nodes[s.Location] = states[state]
 		if s.nodes[s.Location] == infected {
 			s.infected++
 		}
-		s.Robot.Advance()
+		s.Advance()
 	}
 }
 
@@ -59,14 +58,14 @@ func New22() *Day22 {
 }
 
 // SetInput handles input for this solver.
-func (p *Day22) SetInput(data string) {
+func (p *Day22) Parse(data string) {
 	lines := strings.Split(data, "\n")
 	slices.Reverse(lines)
 	p.nodes = make(map[helpers.Location]virusState)
 	for y, line := range lines {
 		for x, char := range line {
 			if char == '#' {
-				p.nodes[helpers.Location{x, y}] = infected
+				p.nodes[helpers.Location{X: x, Y: y}] = infected
 			}
 		}
 	}
@@ -74,12 +73,11 @@ func (p *Day22) SetInput(data string) {
 }
 
 // Solve returns the solution for one part.
-func (p *Day22) Solve(data string, part int) string {
-	p.SetInput(data)
+func (p *Day22) Solve(part int) string {
 	nodes := make(map[helpers.Location]virusState)
 	maps.Copy(nodes, p.nodes)
 	s := simulation{
-		Robot:    &helpers.Robot{helpers.Location{p.center, p.center}, helpers.Direction{0, 1}},
+		Robot:    &helpers.Robot{Location: helpers.Location{X: p.center, Y: p.center}, Direction: helpers.Direction{Dx: 0, Dy: 1}},
 		nodes:    nodes,
 		infected: 0,
 	}

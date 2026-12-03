@@ -5,19 +5,20 @@ import (
 )
 
 // Day 13 solves 2019/13.
-type Day13 struct {}
+type Day13 struct {
+	helpers.AutoParse
+}
 
 func (q *Day13) read(ic *IntCode, o <-chan int) int {
-	v := <- o
+	v := <-o
 	ic.run()
 	return v
 }
 
 // Solve returns the solution for one part.
-func (q *Day13) Solve(data string, part int) string {
-
+func (q *Day13) Solve(part int) string {
 	i, o := make(chan int, 1), make(chan int, 1)
-	ic := NewIntCode(data, IO(i, o), Synchronous())
+	ic := NewIntCode(q.Raw, IO(i, o), Synchronous())
 	if part == 2 {
 		ic.mem[0] = 2
 	}
@@ -35,9 +36,10 @@ func (q *Day13) Solve(data string, part int) string {
 			} else if x == -1 && y == 0 {
 				score = tileType
 			} else {
-				if tileType == 3 {
+				switch tileType {
+				case 3:
 					paddle = x
-				} else if tileType == 4 {
+				case 4:
 					ball = x
 				}
 				delete(blocks, [2]int{x, y})

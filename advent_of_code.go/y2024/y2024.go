@@ -6,13 +6,8 @@ import (
 
 const (
 	target = 2024
+	year   = 2024
 )
-
-func check(err error) {
-	if err != nil {
-		panic(err)
-	}
-}
 
 func abs(n int) int     { return helpers.Abs(n) }
 func sign(n int) int    { return helpers.Sign(n) }

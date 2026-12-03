@@ -8,7 +8,7 @@ import (
 
 // Day03 solves 2025/03.
 type Day03 struct {
-	data string
+	helpers.AutoParse
 }
 
 func (p *Day03) max(line string) (rune, int) {
@@ -24,10 +24,10 @@ func (p *Day03) max(line string) (rune, int) {
 }
 
 // Solve returns the solution for one part.
-func (p *Day03) Solve(data string, part int) string {
+func (p *Day03) Solve(part int) string {
 	total := 0
 	size := []int{2, 12}[part-1]
-	for line := range strings.SplitSeq(data, "\n") {
+	for line := range strings.SplitSeq(p.Raw, "\n") {
 		var digits []rune
 		for i := -(size - 1); i <= 0; i++ {
 			viable := line
@@ -44,5 +44,5 @@ func (p *Day03) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 3, &Day03{})
+	helpers.AocRegister(year, 3, &Day03{})
 }

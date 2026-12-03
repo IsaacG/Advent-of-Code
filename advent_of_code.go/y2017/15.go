@@ -27,7 +27,7 @@ func New15() *Day15 {
 }
 
 // SetInput handles input for this solver.
-func (p *Day15) SetInput(data string) {
+func (p *Day15) Parse(data string) {
 	for l, line := range strings.Split(data, "\n") {
 		words := strings.Fields(line)
 		p.start[l] = helpers.Atoi(words[len(words)-1])
@@ -44,8 +44,7 @@ func generator(ch chan<- int, value, factor, mask, part int) {
 }
 
 // Solve returns the solution for one part.
-func (p *Day15) Solve(data string, part int) string {
-	p.SetInput(data)
+func (p *Day15) Solve(part int) string {
 	total := 0
 
 	var chs []chan int

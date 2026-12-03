@@ -4,22 +4,21 @@ import (
 	sets "github.com/deckarep/golang-set/v2"
 	"isaacgood.com/aoc/helpers"
 	"strconv"
-	"strings"
 )
 
 // Day07 solves 2025/07.
 type Day07 struct {
+	helpers.AutoParse
 	dpCache       map[[2]int]uint64
 	splittersUsed sets.Set[[2]int]
 	splitters     sets.Set[[2]int]
-	height        int
 }
 
 func (p *Day07) timelines(pos [2]int) uint64 {
 	if t, ok := p.dpCache[pos]; ok {
 		return t
 	}
-	if pos[1] == p.height {
+	if pos[1] == p.Height {
 		return 1
 	}
 	var t uint64
@@ -36,14 +35,13 @@ func (p *Day07) timelines(pos [2]int) uint64 {
 }
 
 // Solve returns the solution for one part.
-func (p *Day07) Solve(data string, part int) string {
-	coords := helpers.ParseCharCoords(data)
+func (p *Day07) Solve(part int) string {
+	coords := p.Coords
 	start, _ := coords['S'].Pop()
 
 	p.dpCache = make(map[[2]int]uint64)
 	p.splitters = coords['^']
 	p.splittersUsed = sets.NewSet[[2]int]()
-	p.height = len(strings.Split(data, "\n"))
 
 	p2 := strconv.FormatUint(p.timelines(start), 10)
 	return []string{
@@ -53,5 +51,5 @@ func (p *Day07) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 7, &Day07{})
+	helpers.AocRegister(year, 7, &Day07{})
 }

@@ -7,6 +7,7 @@ import (
 
 // Day01 solves 2024/01.
 type Day01 struct {
+	helpers.AutoParse
 	lists [][]int
 }
 
@@ -34,13 +35,17 @@ func (p *Day01) partTwo() int {
 	return total
 }
 
+func (p *Day01) Parse(data string) {
+	p.AutoParse.Parse(data)
+	p.lists = helpers.Transpose(p.MNumbers)
+}
+
 // Solve returns the solution for one part.
-func (p *Day01) Solve(data string, part int) string {
-	p.lists = helpers.Transpose(helpers.ParseMultiNumbersPerLine(data))
+func (p *Day01) Solve(part int) string {
 	m := []func() int{p.partOne, p.partTwo}[part-1]
 	return itoa(m())
 }
 
 func init() {
-	helpers.AocRegister(2024, 1, &Day01{})
+	helpers.AocRegister(year, 1, &Day01{})
 }

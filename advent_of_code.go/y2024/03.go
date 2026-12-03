@@ -4,15 +4,16 @@ import "regexp"
 import "isaacgood.com/aoc/helpers"
 
 // Day03 solves 2024/03.
-type Day03 struct{ data string }
+type Day03 struct {
+	helpers.AutoParse
+}
 
 // Solve returns the solution for one part.
-func (p *Day03) Solve(data string, part int) string {
-	p.data = data
+func (p *Day03) Solve(part int) string {
 	pattern := regexp.MustCompile(`don't\(\)|do\(\)|mul\((\d{1,3}),(\d{1,3})\)`)
 	enabled := true
 	total := 0
-	for _, match := range pattern.FindAllStringSubmatch(p.data, -1) {
+	for _, match := range pattern.FindAllStringSubmatch(p.Raw, -1) {
 		if match[0] == "don't()" {
 			enabled = false
 		} else if match[0] == "do()" {
@@ -25,5 +26,5 @@ func (p *Day03) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2024, 3, &Day03{})
+	helpers.AocRegister(year, 3, &Day03{})
 }

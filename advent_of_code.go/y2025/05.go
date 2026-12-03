@@ -7,11 +7,13 @@ import (
 )
 
 // Day05 solves 2025/05.
-type Day05 struct{}
+type Day05 struct {
+	helpers.AutoParse
+}
 
 // Solve returns the solution for one part.
-func (p *Day05) Solve(data string, part int) string {
-	blocks := strings.Split(data, "\n\n")
+func (p *Day05) Solve(part int) string {
+	blocks := strings.Split(p.Raw, "\n\n")
 	fresh := helpers.ParseMultiNumbersPerLine(strings.ReplaceAll(blocks[0], "-", " "))
 	available := helpers.ParseOneNumberPerLine(blocks[1])
 
@@ -50,5 +52,5 @@ func (p *Day05) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 5, &Day05{})
+	helpers.AocRegister(year, 5, &Day05{})
 }

@@ -12,7 +12,7 @@ import (
 
 // Day02 solves 2026/02.
 type Day02 struct {
-	helpers.RawData
+	helpers.AutoParse
 }
 
 // Solve returns the solution for one part.
@@ -71,5 +71,5 @@ func (p *Day02) Solve(part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2026, 2, &Day02{})
+	helpers.AocRegister(year, 2, &Day02{})
 }

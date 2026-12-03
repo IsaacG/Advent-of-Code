@@ -4,14 +4,13 @@ import "isaacgood.com/aoc/helpers"
 
 // Day03 solves 2017/03.
 type Day03 struct {
-	steps int
+	helpers.AutoParse
 }
 
 // Solve returns the solution for one part.
-func (p *Day03) Solve(data string, part int) string {
-	p.steps = helpers.ParseOneNumber(data)
+func (p *Day03) Solve(part int) string {
 	board := make(map[helpers.Location]int)
-	robot := helpers.Robot{helpers.Location{0, 0}, helpers.Direction{0, -1}}
+	robot := helpers.Robot{Location: helpers.Location{X: 0, Y: 0}, Direction: helpers.Direction{Dx: 0, Dy: -1}}
 	number := 1
 
 	// Compute the value for one cell of the grid.
@@ -27,15 +26,15 @@ func (p *Day03) Solve(data string, part int) string {
 	}[part-1]
 
 	board[robot.Location] = number
-	for i := 2; i <= p.steps; i++ {
-		peak := robot.Peak(robot.Direction.Rotated(helpers.RotateLeft))
+	for i := 2; i <= p.Number; i++ {
+		peak := robot.Peak(robot.Rotated(helpers.RotateLeft))
 		if _, ok := board[peak]; !ok {
 			robot.Rotate(helpers.RotateLeft)
 		}
 		robot.Advance()
 		value := val()
 		board[robot.Location] = value
-		if part == 2 && value > p.steps {
+		if part == 2 && value > p.Number {
 			return helpers.Itoa(value)
 		}
 	}

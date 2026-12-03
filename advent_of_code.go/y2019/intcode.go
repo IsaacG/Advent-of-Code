@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"isaacgood.com/aoc/helpers"
 	"strings"
-	"time"
 )
 
 const (
@@ -31,29 +30,29 @@ const (
 )
 
 var OpName = map[int]string{
-	OpAdd:    "ADD",
-	OpMult:   "MULT",
-	OpInput:  "INPUT",
-	OpOutput: "OUTPUT",
-	OpJumpT:  "JUMPT",
-	OpJumpF:  "JUMPF",
-	OpLT:     "LT",
-	OpEQ:     "EQ",
+	OpAdd:     "ADD",
+	OpMult:    "MULT",
+	OpInput:   "INPUT",
+	OpOutput:  "OUTPUT",
+	OpJumpT:   "JUMPT",
+	OpJumpF:   "JUMPF",
+	OpLT:      "LT",
+	OpEQ:      "EQ",
 	OpRelBase: "RELATIVE_BASE",
-	OpHalt:   "HALT",
+	OpHalt:    "HALT",
 }
 
 var OperandCount = map[int][2]int{
-	OpAdd:    {2, 1},
-	OpMult:   {2, 1},
-	OpInput:  {0, 1},
-	OpOutput: {1, 0},
-	OpJumpT:  {2, 0},
-	OpJumpF:  {2, 0},
-	OpLT:     {2, 1},
-	OpEQ:     {2, 1},
+	OpAdd:     {2, 1},
+	OpMult:    {2, 1},
+	OpInput:   {0, 1},
+	OpOutput:  {1, 0},
+	OpJumpT:   {2, 0},
+	OpJumpF:   {2, 0},
+	OpLT:      {2, 1},
+	OpEQ:      {2, 1},
 	OpRelBase: {1, 0},
-	OpHalt:   {0, 0},
+	OpHalt:    {0, 0},
 }
 
 type IntCode struct {
@@ -65,24 +64,6 @@ type IntCode struct {
 	state        int
 	relativeBase int
 	synchronous  bool
-}
-
-func read(c <-chan int, wait time.Duration) (int, bool) {
-	select {
-	case v := <- c:
-		return v, true
-	case <- time.After(wait):
-		return 0, false
-	}
-}
-
-func write(c chan<- int, val int, wait time.Duration) bool {
-	select {
-	case c <- val:
-		return true
-	case <- time.After(wait):
-		return false
-	}
 }
 
 func (ic *IntCode) nextPc() int {
@@ -116,7 +97,7 @@ func (ic *IntCode) operands(op int) []int {
 		case ParamModeImmediate:
 			panic("")
 		case ParamModeRelative:
-			out[count[0]] = num+ic.relativeBase
+			out[count[0]] = num + ic.relativeBase
 		}
 	}
 	return out
@@ -198,7 +179,6 @@ func (ic *IntCode) run() {
 			panic(fmt.Sprintf("Unhandled op %d", op))
 		}
 	}
-	panic("Not good")
 }
 
 type Option func(*IntCode)

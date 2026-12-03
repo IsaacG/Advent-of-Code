@@ -13,7 +13,7 @@ type Day01 struct {
 }
 
 // SetInput handles input for this solver.
-func (p *Day01) SetInput(data string) {
+func (p *Day01) Parse(data string) {
 	if p.turns != nil {
 		return
 	}
@@ -28,8 +28,7 @@ func (p *Day01) SetInput(data string) {
 }
 
 // Solve returns the solution for one part.
-func (p *Day01) Solve(data string, part int) string {
-	p.SetInput(data)
+func (p *Day01) Solve(part int) string {
 	var clicks uint64
 	position := 50
 	for _, turn := range p.turns {
@@ -48,5 +47,5 @@ func (p *Day01) Solve(data string, part int) string {
 }
 
 func init() {
-	helpers.AocRegister(2025, 1, &Day01{})
+	helpers.AocRegister(year, 1, &Day01{})
 }

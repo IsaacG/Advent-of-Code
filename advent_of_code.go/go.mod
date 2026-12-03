@@ -1,6 +1,6 @@
 module isaacgood.com/aoc
 
-go 1.25
+go 1.27
 
 require (
 	github.com/deckarep/golang-set/v2 v2.8.0 // indirect

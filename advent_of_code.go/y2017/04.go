@@ -8,12 +8,11 @@ import (
 
 // Day04 solves 2017/04.
 type Day04 struct {
-	data [][]string
+	helpers.AutoParse
 }
 
 // Solve returns the solution for one part.
-func (p *Day04) Solve(data string, part int) string {
-	p.data = helpers.ParseMultiWordsPerLine(data)
+func (p *Day04) Solve(part int) string {
 	transform := []func(string) string{
 		func(s string) string { return s },
 		func(s string) string {
@@ -24,7 +23,7 @@ func (p *Day04) Solve(data string, part int) string {
 	}[part-1]
 	total := 0
 outer:
-	for _, words := range p.data {
+	for _, words := range p.MWords {
 		uniq := make(map[string]struct{}, len(words))
 		for _, word := range words {
 			word = transform(word)

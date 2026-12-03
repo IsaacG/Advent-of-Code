@@ -8,10 +8,11 @@ import (
 
 // Day 07 solves 2019/07.
 type Day07 struct {
+	helpers.AutoParse
 }
 
 // Solve returns the solution for one part.
-func (q *Day07) Solve(data string, part int) string {
+func (q *Day07) Solve(part int) string {
 	best := 0
 	gen := combin.NewPermutationGenerator(5, 5)
 	var channels []chan int
@@ -26,7 +27,7 @@ func (q *Day07) Solve(data string, part int) string {
 		var ics []*IntCode
 		var wg sync.WaitGroup
 		for i := 0; i < 5; i++ {
-			ics = append(ics, NewIntCode(data, IO(channels[i], channels[(i+1)%5])))
+			ics = append(ics, NewIntCode(q.Raw, IO(channels[i], channels[(i+1)%5])))
 		}
 		for i, v := range gen.Permutation(nil) {
 			channels[i] <- v + offset

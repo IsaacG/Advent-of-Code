@@ -39,7 +39,7 @@ type Day25 struct {
 }
 
 // SetInput handles input for this solver.
-func (p *Day25) SetInput(data string) {
+func (p *Day25) Parse(data string) {
 	chunks := strings.Split(data, "\n\n")
 	matches := preambleRe.FindStringSubmatch(chunks[0])
 	p.initialState = matches[1]
@@ -55,8 +55,7 @@ func (p *Day25) SetInput(data string) {
 }
 
 // Solve returns the solution for one part.
-func (p *Day25) Solve(data string, part int) string {
-	p.SetInput(data)
+func (p *Day25) Solve(part int) string {
 	state := p.initialState
 	cursor := 0
 	tape := make(map[int]interface{})
