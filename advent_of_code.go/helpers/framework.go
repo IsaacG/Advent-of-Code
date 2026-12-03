@@ -30,16 +30,13 @@ func (id AocID) String() string {
 	return fmt.Sprintf("AoC %d/%02d", id.year, id.day)
 }
 
-func CheckAocPuzzles(args []string) {
+func CheckAocPuzzles(year, day int) {
 	var nums []int
-	for _, arg := range args[1:] {
-		nums = append(nums, Atoi(arg))
-	}
 	var filter func(id AocID) bool
-	if len(nums) >= 2 {
-		filter = func(id AocID) bool { return id.year == nums[0] && id.day == nums[1] }
-	} else if len(nums) == 1 {
-		filter = func(id AocID) bool { return id.year == nums[0] }
+	if year > 0 && day > 0 {
+		filter = func(id AocID) bool { return id.year == year && id.day == day }
+	} else if year > 0 {
+		filter = func(id AocID) bool { return id.year == year }
 	} else {
 		filter = func(id AocID) bool { return true }
 	}
