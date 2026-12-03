@@ -30,7 +30,7 @@ def solve(data: helpers.Map, part: int) -> int:
             dy = by - ay
             c = (ax - dy, ay + dx)
             d = (c[0] + dx, c[1] + dy)
-        if a in trees and b in trees and c in trees and d in trees:
+        if c in trees and d in trees:
             total += 1
 
     return total
