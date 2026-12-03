@@ -1,7 +1,6 @@
 package helpers
 
 import (
-	sets "github.com/deckarep/golang-set/v2"
 	"regexp"
 	"strings"
 )
@@ -51,14 +50,14 @@ func ParseMultiWordsPerLine(data string) [][]string {
 	return words
 }
 
-func ParseCharCoords(data string) map[rune]sets.Set[[2]int] {
-	c := make(map[rune]sets.Set[[2]int])
+func ParseCharCoords(data string) map[rune]map[[2]int]bool {
+	c := make(map[rune]map[[2]int]bool)
 	for y, line := range strings.Split(data, "\n") {
 		for x, char := range line {
 			if _, ok := c[char]; !ok {
-				c[char] = sets.NewSet[[2]int]()
+				c[char] = make(map[[2]int]bool)
 			}
-			c[char].Add([2]int{x, y})
+			c[char][[2]int{x, y}] = true
 		}
 	}
 	return c
@@ -192,7 +191,7 @@ func (p *ParseNumbers) Parse(data string) {
 }
 
 type ParseCoords struct {
-	Coords map[rune]sets.Set[[2]int]
+	Coords map[rune]map[[2]int]bool
 	CharAt map[[2]int]rune
 	Width  int
 	Height int

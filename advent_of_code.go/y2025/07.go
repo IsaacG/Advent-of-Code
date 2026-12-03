@@ -1,7 +1,6 @@
 package y2025
 
 import (
-	sets "github.com/deckarep/golang-set/v2"
 	"isaacgood.com/aoc/helpers"
 	"strconv"
 )
@@ -10,8 +9,8 @@ import (
 type Day07 struct {
 	helpers.AutoParse
 	dpCache       map[[2]int]uint64
-	splittersUsed sets.Set[[2]int]
-	splitters     sets.Set[[2]int]
+	splittersUsed map[[2]int]bool
+	splitters     map[[2]int]bool
 }
 
 func (p *Day07) timelines(pos [2]int) uint64 {
@@ -23,9 +22,9 @@ func (p *Day07) timelines(pos [2]int) uint64 {
 	}
 	var t uint64
 	pos[1]++
-	if p.splitters.Contains(pos) {
+	if _, ok := p.splitters[pos]; ok {
 		t = p.timelines([2]int{pos[0] - 1, pos[1]}) + p.timelines([2]int{pos[0] + 1, pos[1]})
-		p.splittersUsed.Add(pos)
+		p.splittersUsed[pos] = true
 	} else {
 		t = p.timelines(pos)
 	}
@@ -37,15 +36,19 @@ func (p *Day07) timelines(pos [2]int) uint64 {
 // Solve returns the solution for one part.
 func (p *Day07) Solve(part int) string {
 	coords := p.Coords
-	start, _ := coords['S'].Pop()
+	var start [2]int
+	for i := range coords['S'] {
+		start = i
+		break
+	}
 
 	p.dpCache = make(map[[2]int]uint64)
 	p.splitters = coords['^']
-	p.splittersUsed = sets.NewSet[[2]int]()
+	p.splittersUsed = make(map[[2]int]bool)
 
 	p2 := strconv.FormatUint(p.timelines(start), 10)
 	return []string{
-		helpers.Itoa(p.splittersUsed.Cardinality()),
+		helpers.Itoa(len(p.splittersUsed)),
 		p2,
 	}[part-1]
 }
