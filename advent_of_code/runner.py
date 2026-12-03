@@ -97,7 +97,7 @@ class Runner(running.Runner):
 @click.option("--check", "-c", is_flag=True)
 @click.option("--solve", "-s", is_flag=True)
 @click.option("--test", "-t", is_flag=True)
-@click.option("--submit", "-x", is_flag=True)
+@click.option("--submit", "-S", is_flag=True)
 @click.option("--part", "-p", "parts", type=int, multiple=True, default=(1, 2))
 @click.option("--live", "-l", is_flag=True)
 @click.option("--verbose", "-v", count=True)
