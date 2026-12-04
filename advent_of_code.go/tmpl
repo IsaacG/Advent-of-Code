@@ -1,0 +1,20 @@
+package y2026
+
+import (
+	"isaacgood.com/aoc/helpers"
+)
+
+// DayNN solves 2026/NN.
+type DayNN struct {
+	helpers.AutoParse
+}
+
+// Solve returns the solution for one part.
+func (p *DayNN) Solve(part int) string {
+	var out int
+	return strconv.Itoa(out)
+}
+
+func init() {
+	helpers.AocRegister(year, N, &DayNN{})
+}
