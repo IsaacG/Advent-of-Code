@@ -16,12 +16,13 @@ func (p *Day04) best(line string) int {
 Outer:
 	for step := 1; ; step++ {
 		for start := 0; start < step; start++ {
-			chars := make(map[byte]bool)
+			var seen byte = '?'
 			for i := start; i < n; i += step {
 				char := line[i]
 				if char != '?' {
-					chars[char] = true
-					if len(chars) > 1 {
+					if seen == '?' {
+						seen = char
+					} else if char != seen {
 						continue Outer
 					}
 				}
