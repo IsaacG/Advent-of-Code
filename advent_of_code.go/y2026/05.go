@@ -57,7 +57,7 @@ func (p *Day05) Solve(part int) string {
 			}
 		}
 	}
-	return strconv.Itoa(helpers.Sum(slices.Collect(maps.Keys(seen))))
+	return strconv.Itoa(helpers.Sum(maps.Keys(seen)))
 }
 
 func init() {

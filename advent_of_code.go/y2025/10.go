@@ -102,7 +102,7 @@ func (q *Day10) solveOne(jolts []int, combos []d10ButtonPushes) int {
 			return got
 		}
 		// Stop when all outputs are zeroed out.
-		if helpers.Sum(jolts) == 0 {
+		if helpers.Sum(slices.Values(jolts)) == 0 {
 			return 0
 		}
 		// Find the best combination.

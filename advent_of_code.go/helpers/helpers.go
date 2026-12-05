@@ -2,6 +2,7 @@ package helpers
 
 import (
 	"fmt"
+	"iter"
 	"strconv"
 )
 
@@ -200,9 +201,9 @@ func Clamp(a, b, c int) int {
 }
 
 // Sum up an int slice.
-func Sum(i []int) int {
+func Sum(i iter.Seq[int]) int {
 	total := 0
-	for _, j := range i {
+	for j := range i {
 		total += j
 	}
 	return total
