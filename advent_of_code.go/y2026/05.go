@@ -3,7 +3,6 @@ package y2026
 import (
 	"isaacgood.com/aoc/helpers"
 	"maps"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -19,43 +18,47 @@ func (d *Day05) Parse(data string) {
 	d.buttons = strings.Fields(data)
 }
 
-func (p *Day05) press(number int, button string) string {
-	screen := strconv.Itoa(number)
+func (p *Day05) press(number int, button string) int {
 	switch {
 	case button == "bksp":
-		if len(screen) == 1 {
-			return "0"
+		if number < 10 {
+			return 0
 		}
-		return screen[:len(screen)-1]
+		return number / 10
 	case button == "oct":
-		return strconv.FormatInt(int64(number), 8)
-	case strings.Contains(button, "->"):
-		a, b, _ := strings.Cut(button, "->")
-		return strings.ReplaceAll(screen, a, b)
+		return helpers.Atoi(strconv.FormatInt(int64(number), 8))
 	case button[0] == '/':
-		return helpers.Itoa(number / helpers.Atoi(button[1:]))
+		return number / helpers.Atoi(button[1:])
 	case button[0] == '*':
-		return helpers.Itoa(number * helpers.Atoi(button[1:]))
-	case screen == "0":
-		return button
+		return number * helpers.Atoi(button[1:])
+	case strings.Contains(button, "->"):
+		screen := strconv.Itoa(number)
+		a, b, _ := strings.Cut(button, "->")
+		return helpers.Atoi(strings.ReplaceAll(screen, a, b))
 	default:
-		return screen + button
+		b := helpers.Atoi(button)
+		if number == 0 {
+			return b
+		}
+		return number*10 + b
 	}
 }
 
 // Solve returns the solution for one part.
 func (p *Day05) Solve(part int) string {
-	var lastCount int
 	seen := map[int]bool{0: true}
-	for i := 0; len(seen) > lastCount && (i < 3 || part == 2); i++ {
-		lastCount = len(seen)
-		for _, number := range slices.Collect(maps.Keys(seen)) {
+	todo := map[int]bool{0: true}
+	for i := 0; len(todo) != 0 && (i < 3 || part == 2); i++ {
+		nextTodo := make(map[int]bool)
+		for number := range todo {
 			for _, button := range p.buttons {
-				if got := helpers.Atoi(p.press(number, button)); got < 10000 {
-					seen[got] = true
+				if got := p.press(number, button); got < 10000 && !seen[got] {
+					nextTodo[got] = true
 				}
 			}
 		}
+		todo = nextTodo
+		maps.Insert(seen, maps.All(todo))
 	}
 	return strconv.Itoa(helpers.Sum(maps.Keys(seen)))
 }
