@@ -11,7 +11,6 @@ def solve(data: str, part: int) -> int:
     target = "SHOVEL" if part == 1 else "X"
 
     z3vars = {}
-    s = z3.Solver()
 
     def z3x(v):
         if v not in z3vars:
@@ -24,19 +23,20 @@ def solve(data: str, part: int) -> int:
     def to_pos(s):
         return tuple(int(i) for i in s.split(",", 1))
 
+    s = z3.Solver()
     for line in data:
-        if "at" in line:
-            var, (x, y) = line[0], to_pos(line[3])
-            s.add(z3x(var) == x)
-            s.add(z3y(var) == y)
-        elif "from" in line:
-            var, (x, y), src = line[0], to_pos(line[2]), line[4]
-            s.add(z3x(var) == z3x(src) + x)
-            s.add(z3y(var) == z3y(src) + y)
-        elif "between" in line:
-            var, a, b = line[0], line[3], line[5]
-            s.add(z3x(var) == (z3x(a) + z3x(b)) / 2)
-            s.add(z3y(var) == (z3y(a) + z3y(b)) / 2)
+        match line:
+            case [var, "is", "at", pos]:
+                x, y = to_pos(pos)
+                s.add(z3x(var) == x)
+                s.add(z3y(var) == y)
+            case [var, "is", pos, "from", src]:
+                x, y = to_pos(pos)
+                s.add(z3x(var) == z3x(src) + x)
+                s.add(z3y(var) == z3y(src) + y)
+            case [var, "is", "between", a, "and", b]:
+                s.add(z3x(var) == (z3x(a) + z3x(b)) / 2)
+                s.add(z3y(var) == (z3y(a) + z3y(b)) / 2)
 
     assert s.check()
     m = s.model()
