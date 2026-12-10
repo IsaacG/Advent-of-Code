@@ -1,276 +1,172 @@
 #!/bin/python
-"""Advent of Code, 2026 Day N: ${title}."""
-from __future__ import annotations
+"""Advent of Code, 2026 Day 9: Peaceful Parlor."""
 
 import collections
-import functools
 import itertools
-import logging
-import math
-import re
 
 from lib import aoc
 
-log = logging.info
+Map = dict[tuple[int, int], str]
 
-DEBUG = True
-# Default is True. On live solve, submit one tests pass.
-# SUBMIT = {1: False, 2: False}
-# PARSER = aoc.parse_ints
-# PARSER = str
-# PARSER = str.splitlines
-# PARSER = aoc.parse_multi_str_per_line
-# PARSER = int
-# PARSER = aoc.parse_one_int_per_line
-# PARSER = aoc.parse_ints_one_line
-# PARSER = aoc.parse_ints_per_line
-# PARSER = aoc.parse_re_group_str(r"(a) .* (b) .* (c)")
-# PARSER = aoc.parse_re_findall_str(r"(a|b|c)")
-# PARSER = aoc.parse_multi_mixed_per_line
-# PARSER = aoc.parse_re_group_mixed(r"(foo) .* (\d+)")
-# PARSER = aoc.parse_re_findall_mixed(r"\d+|foo|bar")
-# PARSER = aoc.ParseBlocks([aoc.parse_one_str_per_line, aoc.parse_re_findall_int(r"\d+")])
-# PARSER = aoc.ParseOneWord(aoc.Board.from_int_block)
-# PARSER = aoc.CoordinatesParser(chars=None, origin_top_left=True)
-# max_x, max_y = width - 1, height - 1
-
-BECOMES = {
-    frozenset({( 1,  0), (-1,  0)}): "-",
-    frozenset({( 0,  1), ( 0, -1)}): "|",
-    frozenset({( 0,  1), (-1,  0)}): "7",
-    frozenset({( 0, -1), (-1,  0)}): "J",
-    frozenset({( 0,  1), ( 1,  0)}): "F",
-    frozenset({( 0, -1), ( 1,  0)}): "L",
+POINTS = {
+    "|": {(0,  1), ( 0, -1)},
+    "-": {(1,  0), (-1,  0)},
+    "F": {(0,  1), ( 1,  0)},
+    "7": {(0,  1), (-1,  0)},
+    "L": {(0, -1), ( 1,  0)},
+    "J": {(0, -1), (-1,  0)},
 }
-DIRECTIONS = {(-1, 0), (0, -1), (1, 0), (0, 1)}
+# In direction to out direction.
+TRANSFORMS = {
+    shape: {
+        (-in_x, -in_y): (out_x, out_y)
+        for (in_x, in_y), (out_x, out_y) in itertools.permutations(outs)
+    }
+    for shape, outs in POINTS.items()
+}
 
 
-def tostr(data, height, width) -> str:
-    lines = []
-    for y in range(height):
-        lines.append("".join(data[x, y] for x in range(width)))
-    return "\n".join(lines)
+# If we have exactly two connected neighbors, that dictates a specific wire for this cell.
+NEIGHBORS_DICTATE = {
+    frozenset(outs): shape
+    for shape, outs in POINTS.items()
+}
+# All shapes
+SHAPES = set(POINTS)
+
+# Four directions.
+DIRECTIONS = {j for i in POINTS.values() for j in i}
+# Which shaped connect based on inbound direction.
+INBOUND = {
+    direction: {shape for shape in TRANSFORMS if direction in TRANSFORMS[shape].keys()}
+    for direction in DIRECTIONS
+}
+# Which shapes connect based on an outbound direction.
+OUTBOUND = {
+    direction: {shape for shape in TRANSFORMS if direction in TRANSFORMS[shape].values()}
+    for direction in DIRECTIONS
+}
+
+PRINT_TIME = {
+    "|": 2,
+    "-": 3,
+    "F": 5,
+    "7": 7,
+    "L": 11,
+    "J": 13,
+}
 
 
-def connects(data, x, y, dx, dy):
-    if (x, y) not in data:
-        return False
-    c = data[x, y]
-    if c == "#":
-        return False
-    if c == ".":
-        return None
-    if (dx, dy) == (-1, 0):
-        return c in "FL-"
-    if (dx, dy) == (+1, 0):
-        return c in "7J-"
-    if (dx, dy) == (0, +1):
-        return c in "LJ|"
-    if (dx, dy) == (0, -1):
-        return c in "F7|"
-    assert False
+def walk_loop(data: Map, x: int, y: int) -> tuple[bool, set[tuple[int, int]]]:
+    """Walk a trace. Check if it loops. Report positions seen."""
+    start = (x, y)
+    dx, dy = list(TRANSFORMS[data[x, y]].values())[0]
+
+    seen = 0
+    while not seen or (x, y) != start:
+        seen += 1
+        x, y = x + dx, y + dy
+        char = data[x, y]
+        if char == ".":
+            return False, seen
+        dx, dy = TRANSFORMS[char][dx, dy]
+    return True, seen
 
 
-
-def fill_deduced(data, width, height, length):
+def fill_deduced(data: Map, explore: set[tuple[int, int]], circuit_length: int) -> Map:
+    """Fill in what can be deduced with certainty in the grid."""
     data = data.copy()
     filled = set()
-    changed = True
-    while changed:
-        changed = False
-        for x in range(width):
-            for y in range(height):
-                if data[x, y] != ".":
-                    continue
-                conns = {
-                    (dx, dy, connects(data, x + dx, y + dy, dx, dy))
-                    for dx, dy in DIRECTIONS
-                }
-                known = collections.Counter(i for dx, dy, i in conns)
-                if known[False] == 2:
-                    conns = DIRECTIONS - {(dx, dy) for dx, dy, i in conns if i is False}
-                elif known[True] == 2:
-                    conns = {(dx, dy) for dx, dy, i in conns if i is True}
-                else:
-                    continue
-                conns = frozenset(conns)
-                if conns in BECOMES:
-                    changed = True
-                    data[x, y] = BECOMES[conns]
-                    filled.add((x, y))
+    while explore:
+        changed = set()
+        for x, y in explore:
+            known = {True: 0, False: 0}
+            connects = {True: set(), False: set()}
+            conns = set()
+            for dx, dy in DIRECTIONS:
+                char = data.get((x + dx, y + dy), "#")
+                if char == "#":
+                    known[False] += 1
+                    connects[False].add((dx, dy))
+                elif char != ".":
+                    c = char in INBOUND[dx, dy]
+                    known[c] += 1
+                    connects[c].add((dx, dy))
+            if known[False] == 2:
+                conns = frozenset(DIRECTIONS - connects[False])
+            elif known[True] == 2:
+                conns = frozenset(connects[True])
+            else:
+                continue
+            if conns in NEIGHBORS_DICTATE:
+                data[x, y] = NEIGHBORS_DICTATE[conns]
+                filled.add((x, y))
+                changed.update({
+                    n for n in aoc.neighbors_t(x, y)
+                    if n in data and data[n] == "."
+                })
+        explore = {i for i in changed if data[i] == "."}
 
-
-    checked = set()
-
-    def short_loop(x, y):
-        if (x, y) in checked:
-            return False
-        start = (x, y)
-        if data[x, y] in "-FL":
-            direction = (1, 0)
-        elif data[x, y] in "J7":
-            direction = (-1, 0)
-        else:
-            direction = (0, 1)
-
-        steps = 0
-        while True:
-            if steps and (x, y) == start:
-                return steps < length
-            x, y = x + direction[0], y + direction[1]
-            steps += 1
-            if data[x, y] == ".":
-                return False
-            checked.add((x, y))
-            match direction:
-                case (1, 0):
-                    assert data[x, y] in "-J7"
-                    if data[x, y] == "J":
-                        direction = (0, -1)
-                    elif data[x, y] == "7":
-                        direction = (0, +1)
-                case (-1, 0):
-                    assert data[x, y] in "-FL"
-                    if data[x, y] == "L":
-                        direction = (0, -1)
-                    elif data[x, y] == "F":
-                        direction = (0, +1)
-                case (0, 1):
-                    assert data[x, y] in "|JL"
-                    if data[x, y] == "L":
-                        direction = (1, 0)
-                    elif data[x, y] == "J":
-                        direction = (-1, 0)
-                case (0, -1):
-                    assert data[x, y] in "|F7"
-                    if data[x, y] == "F":
-                        direction = (1, 0)
-                    elif data[x, y] == "7":
-                        direction = (-1, 0)
-
-    if any(short_loop(x, y) for x, y in filled):
-        return None
+    for x, y in filled:
+        closed_loop, seen = walk_loop(data, x, y)
+        if closed_loop and seen < circuit_length:
+            return None
 
     return data
 
-OPPOSITES = {
-    (-1, 0): set("-7J"),
-    (+1, 0): set("FL-"),
-    (0, +1): set("F7|"),
-    (0, -1): set("LJ|"),
-}
 
-
-def solve_missing(data, width, height, length, size):
-    data = fill_deduced(data, width, height, length)
-    if data is None:
-        return None
-
+def solve_missing(data: Map, circuit_length: int) -> Map:
+    """Recursively fill in unknowns on the circuit."""
     if "." not in data.values():
         return data
 
-    def short_loop(x, y):
-        start = (x, y)
-        if data[x, y] in "-FL":
-            direction = (1, 0)
-        elif data[x, y] in "J7":
-            direction = (-1, 0)
-        else:
-            direction = (0, 1)
+    for (x, y), char in data.items():
+        if char != ".":
+            continue
 
-        steps = 0
-        while True:
-            if steps and (x, y) == start:
-                return steps < length
-            x, y = x + direction[0], y + direction[1]
-            steps += 1
-            if data[x, y] == ".":
-                return False
-            match direction:
-                case (1, 0):
-                    assert data[x, y] in "-J7"
-                    if data[x, y] == "J":
-                        direction = (0, -1)
-                    elif data[x, y] == "7":
-                        direction = (0, +1)
-                case (-1, 0):
-                    assert data[x, y] in "-FL"
-                    if data[x, y] == "L":
-                        direction = (0, -1)
-                    elif data[x, y] == "F":
-                        direction = (0, +1)
-                case (0, 1):
-                    assert data[x, y] in "|JL"
-                    if data[x, y] == "L":
-                        direction = (1, 0)
-                    elif data[x, y] == "J":
-                        direction = (-1, 0)
-                case (0, -1):
-                    assert data[x, y] in "|F7"
-                    if data[x, y] == "F":
-                        direction = (1, 0)
-                    elif data[x, y] == "7":
-                        direction = (-1, 0)
+        options = SHAPES.copy()
+        for (dx, dy), give in OUTBOUND.items():
+            char = data.get((x + dx, y + dy), "#")
+            if char != ".":
+                got = char != "#" and char in INBOUND[dx, dy]
+                if got:
+                    options &= give
+                else:
+                    options -= give
+        if not options:
+            return None
+        # Arbitrary pruning
+        if len(options) > 2:
+            continue
+        for opt in options:
+            data[x, y] = opt
+            to_explore = {
+                n for n in aoc.neighbors_t(x, y)
+                if n in data and data[n] == "."
+            }
+            filled_data = fill_deduced(data, to_explore, circuit_length)
+            if filled_data is None:
+                continue
+
+            solution = solve_missing(filled_data, circuit_length)
+            if solution is not None:
+                return solution
+        return None
 
 
-    for guesses in range(size, 7):
-        for x in range(width):
-            for y in range(height):
-                if data[x, y] != ".":
-                    continue
-                if (x, y) == (2, 1):
-                    log("Computing 2,1:\n" + tostr(data, height, width))
-
-                options = set("-|7FJL")
-                for (dx, dy), give in OPPOSITES.items():
-                    got = connects(data, x + dx, y + dy, dx, dy)
-                    if got is True:
-                        options &= give
-                    if got is False:
-                        options -= give
-                if not options:
-                    return None
-                if len(options) > guesses:
-                    continue
-                for opt in options:
-                    data[x, y] = opt
-                    if short_loop(x, y):
-                        continue
-                    solution = solve_missing(data, width, height, length, guesses)
-                    if solution is not None:
-                        return solution
-                return None
-    raise RuntimeError("Not found")
-
-
-
-def solve(data: str, part: int) -> int:
-    length = len(data.chars) - len(data.coords["#"])
-    height, width = data.height, data.width
+def solve(data: aoc.Map, part: int) -> int:
+    circuit_length = len(data.chars) - len(data.coords["#"])
     data = data.chars
 
-    log("\n" + tostr(data, height, width))
-    data = fill_deduced(data, width, height, length)
+    explore = {pos for pos, char in data.items() if char == "."}
+    data = fill_deduced(data, explore, circuit_length)
     if part == 2:
-        data = solve_missing(data, width, height, length, 2)
-    log("")
-    log("\n"+tostr(data, height, width))
-    log("===")
+        data = solve_missing(data, circuit_length)
 
-
-    times = {
-        "|": 2,
-        "-": 3,
-        "F": 5,
-        "7": 7,
-        "L": 11,
-        "J": 13,
-    }
-    total = 0
-    for (x, y), c in data.items():
-        if c in times:
-            total += times[c] * (1 + y + 1000 * x)
-    return total
+    return sum(
+        PRINT_TIME.get(c, 0) * (1 + y + 1000 * x)
+        for (x, y), c in data.items()
+    )
 
 
 SAMPLE = ["""\
@@ -292,10 +188,7 @@ L...#...-.
 ..7#L..|..
 |.........
 ..||..-.-.
-..........""", """\
-""", """\
-""", """\
-""",
+..........""",
 ]
 TESTS = [
     (1, SAMPLE[0], 290521),
