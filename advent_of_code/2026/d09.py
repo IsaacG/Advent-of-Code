@@ -1,7 +1,6 @@
 #!/bin/python
 """Advent of Code, 2026 Day 9: Peaceful Parlor."""
 
-import collections
 import itertools
 
 from lib import aoc
@@ -38,7 +37,7 @@ SHAPES = set(POINTS)
 DIRECTIONS = {j for i in POINTS.values() for j in i}
 # Which shaped connect based on inbound direction.
 INBOUND = {
-    direction: {shape for shape in TRANSFORMS if direction in TRANSFORMS[shape].keys()}
+    direction: {shape for shape in TRANSFORMS if direction in TRANSFORMS[shape]}
     for direction in DIRECTIONS
 }
 # Which shapes connect based on an outbound direction.
@@ -57,7 +56,7 @@ PRINT_TIME = {
 }
 
 
-def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: DisjointSet[tuple[int, int]]) -> Map:
+def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[tuple[int, int]]) -> Map:
     """Fill in what can be deduced with certainty in the grid."""
     data = data.copy()
     while explore:
@@ -91,9 +90,8 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: DisjointSet[tupl
                 data[x, y] = NEIGHBORS_DICTATE[conns]
 
                 # Loop detection. Loops are invalid if there are unsolved traces.
-                if len(neighbors) == 2 and aoc.dsu_find(dsu, neighbors[0]) == aoc.dsu_find(dsu, neighbors[1]):
-                    if "." in data.values():
-                        return None
+                if len(neighbors) == 2 and aoc.dsu_find(dsu, neighbors[0]) == aoc.dsu_find(dsu, neighbors[1]) and "." in data.values():
+                    return None
 
                 for n in neighbors:
                     aoc.dsu_union(dsu, n, (x, y))
@@ -139,9 +137,9 @@ def solve_missing(data: Map, dsu) -> Map:
                 for dx, dy in POINTS[char]
                 if data[x + dx, y + dy] != "."
             ]
-            if len(ns) == 2 and aoc.dsu_find(fdsu, ns[0]) == aoc.dsu_find(fdsu, ns[1]):
-                if "." in data.values():
-                    return None, None
+            # Loop detection
+            if len(ns) == 2 and aoc.dsu_find(fdsu, ns[0]) == aoc.dsu_find(fdsu, ns[1]) and "." in data.values():
+                return None, None
             for n in ns:
                 aoc.dsu_union(fdsu, n, (x, y))
 

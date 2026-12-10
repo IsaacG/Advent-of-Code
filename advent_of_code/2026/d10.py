@@ -3,7 +3,6 @@
 
 import collections
 import heapq
-import math
 
 from lib import aoc
 
@@ -48,12 +47,12 @@ def solve(data: list[aoc.Map], part: int) -> int:
                     break
                 steps += 1
                 for dx, dy in aoc.FOUR_DIRECTIONS_T:
-                    np = tuple(n if (n := (x + dx, y + dy)) in spaces else (x, y) for x, y in robots)
-                    if np in seen:
+                    new_positions = tuple(n if (n := (x + dx, y + dy)) in spaces else (x, y) for x, y in robots)
+                    if new_positions in seen:
                         continue
-                    seen.add(np)
-                    cost = max(distances[p] for p, distances in zip(np, step_map))
-                    heapq.heappush(todo, (cost + steps, steps, np))
+                    seen.add(new_positions)
+                    cost = max(distances[position] for position, distances in zip(new_positions, step_map))
+                    heapq.heappush(todo, (cost + steps, steps, new_positions))
 
     return out
 
