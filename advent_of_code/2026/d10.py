@@ -45,7 +45,7 @@ def min_moves(data: helpers.Map, part: int) -> int:
         seen = {start}
         while todo:
             steps, pos = todo.popleft()
-            if pos in data.coords["@"]:
+            if pos in data.coords["S"]:
                 return steps
             steps += 1
             for n in aoc.neighbors_t(*pos):
@@ -53,7 +53,7 @@ def min_moves(data: helpers.Map, part: int) -> int:
                     seen.add(n)
                     todo.append((steps, n))
 
-    return sum(solve_for(s) for s in data.coords["S"])
+    return sum(solve_for(s) for s in data.coords["@"])
 
 
 def min_moves2(data: helpers.Map, part: int) -> int:
@@ -68,6 +68,8 @@ def min_moves2(data: helpers.Map, part: int) -> int:
     heapq.heappush(todo, (0, 0, positions))
     seen = {positions}
 
+
+
     while todo:
         _, steps, positions = heapq.heappop(todo)
         if steps and not steps % 1000:
@@ -81,8 +83,8 @@ def min_moves2(data: helpers.Map, part: int) -> int:
             if np in seen:
                 continue
             seen.add(np)
-            cost = sum(abs(p[0] - s[0]) + abs(p[1] - s[1]) for p, s in zip(positions, shelters))
-            heapq.heappush(todo, (cost + count * steps, steps, np))
+            cost = max(abs(p[0] - s[0]) + abs(p[1] - s[1]) for p, s in zip(positions, shelters))
+            heapq.heappush(todo, (cost + steps, steps, np))
 
 
 def solve(data: str, part: int) -> int:
