@@ -57,26 +57,9 @@ PRINT_TIME = {
 }
 
 
-def walk_loop(data: Map, x: int, y: int) -> tuple[bool, set[tuple[int, int]]]:
-    """Walk a trace. Check if it loops. Report positions seen."""
-    start = (x, y)
-    dx, dy = list(TRANSFORMS[data[x, y]].values())[0]
-
-    seen = 0
-    while not seen or (x, y) != start:
-        seen += 1
-        x, y = x + dx, y + dy
-        char = data[x, y]
-        if char == ".":
-            return False, seen
-        dx, dy = TRANSFORMS[char][dx, dy]
-    return True, seen
-
-
-def fill_deduced(data: Map, explore: set[tuple[int, int]], circuit_length: int, dsu) -> Map:
+def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: DisjointSet[tuple[int, int]]) -> Map:
     """Fill in what can be deduced with certainty in the grid."""
     data = data.copy()
-    filled = set()
     while explore:
         changed = set()
         for x, y in explore:
@@ -96,33 +79,32 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], circuit_length: int, 
                     connects[c].add((dx, dy))
                     if c:
                         neighbors.append(n)
+
             if known[False] == 2:
                 conns = frozenset(DIRECTIONS - connects[False])
             elif known[True] == 2:
                 conns = frozenset(connects[True])
             else:
                 continue
-            if conns in NEIGHBORS_DICTATE:
-                char = NEIGHBORS_DICTATE[conns]
-                data[x, y] = char
 
+            if conns in NEIGHBORS_DICTATE:
+                data[x, y] = NEIGHBORS_DICTATE[conns]
+
+                # Loop detection. Loops are invalid if there are unsolved traces.
                 if len(neighbors) == 2 and aoc.dsu_find(dsu, neighbors[0]) == aoc.dsu_find(dsu, neighbors[1]):
                     if "." in data.values():
                         return None
+
                 for n in neighbors:
                     aoc.dsu_union(dsu, n, (x, y))
 
-                filled.add((x, y))
-                changed.update({
-                    n for n in aoc.neighbors_t(x, y)
-                    if n in data and data[n] == "."
-                })
-        explore = {i for i in changed if data[i] == "."}
+                changed.update({n for n in aoc.neighbors_t(x, y)})
+        explore = {i for i in changed if data.get(i) == "."}
 
     return data
 
 
-def solve_missing(data: Map, circuit_length: int, dsu) -> Map:
+def solve_missing(data: Map, dsu) -> Map:
     """Recursively fill in unknowns on the circuit."""
     if "." not in data.values():
         return data
@@ -140,8 +122,10 @@ def solve_missing(data: Map, circuit_length: int, dsu) -> Map:
                     options &= give
                 else:
                     options -= give
+
         if not options:
             return None
+
         # Arbitrary pruning
         if len(options) > 2:
             continue
@@ -166,11 +150,11 @@ def solve_missing(data: Map, circuit_length: int, dsu) -> Map:
                 n for n in aoc.neighbors_t(x, y)
                 if n in data and data[n] == "."
             }
-            filled_data = fill_deduced(data, to_explore, circuit_length, fdsu)
+            filled_data = fill_deduced(data, to_explore, fdsu)
             if filled_data is None:
                 continue
 
-            solution = solve_missing(filled_data, circuit_length, fdsu)
+            solution = solve_missing(filled_data, fdsu)
             if solution is not None:
                 return solution
         return None
@@ -192,14 +176,13 @@ def make_dsu(data):
 
 
 def solve(data: aoc.Map, part: int) -> int:
-    circuit_length = len(data.chars) - len(data.coords["#"])
     data = data.chars
 
     explore = {pos for pos, char in data.items() if char == "."}
     dsu = make_dsu(data)
-    data = fill_deduced(data, explore, circuit_length, dsu)
+    data = fill_deduced(data, explore, dsu)
     if part == 2:
-        data = solve_missing(data, circuit_length, dsu)
+        data = solve_missing(data, dsu)
 
     return sum(
         PRINT_TIME.get(c, 0) * (1 + y + 1000 * x)
