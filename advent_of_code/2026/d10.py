@@ -63,19 +63,28 @@ def min_moves2(data: helpers.Map, part: int) -> int:
     shelters = sorted(data.coords["S"])
     count = len(positions)
 
+    step_map = []
+    for start in shelters:
+        distances = {start: 0}
+        todo = collections.deque()
+        todo.append(start)
+        while todo:
+            pos = todo.popleft()
+            steps = distances[pos] + 1
+            for n in aoc.neighbors_t(*pos):
+                if n in space and n not in distances:
+                    distances[n] = steps
+                    todo.append(n)
+        step_map.append(distances)
+
     todo = collections.deque()
     todo = []
     heapq.heappush(todo, (0, 0, positions))
     seen = {positions}
 
-
-
     while todo:
         _, steps, positions = heapq.heappop(todo)
-        if steps and not steps % 1000:
-            print(steps, len(todo))
         if all(a == b for a, b in zip(positions, shelters)):
-            print(steps)
             return steps
         steps += 1
         for dx, dy in aoc.FOUR_DIRECTIONS_T:
@@ -83,7 +92,7 @@ def min_moves2(data: helpers.Map, part: int) -> int:
             if np in seen:
                 continue
             seen.add(np)
-            cost = max(abs(p[0] - s[0]) + abs(p[1] - s[1]) for p, s in zip(positions, shelters))
+            cost = max(distances[p] for p, distances in zip(np, step_map))
             heapq.heappush(todo, (cost + steps, steps, np))
 
 
