@@ -4,8 +4,8 @@ import operator
 from lib import aoc
 
 def solve(data: list[str | int], part: int) -> int:
+    acc = 2026
     if part == 1:
-        acc = 2026
         for line in data:
             if "+" in line:
                 op, operand = operator.add, line[4]
@@ -21,61 +21,47 @@ def solve(data: list[str | int], part: int) -> int:
                 acc = op(operand, acc)
         return acc
 
-    ranges = [[2026, 2026]]
+    def mutate(ranges: list[tuple[int, int]], op: str, val: int) -> list[tuple[int, int]]:
+        if op == "+":  # a = b + val  ->  b = a - val
+            return [(lo - val, hi - val) for lo, hi in ranges]
+        # a = val - b  ->  b = val - a
+        ranges = [(val - hi, val - lo) for lo, hi in ranges]
+        ranges.reverse()
+        return ranges
+
+    ranges = [[acc, acc]]
     for line in data[::-1]:
         match line:
-            case "acc", "=", "acc", "+", val:  # a = b + val  ->  b = a - val
-                ranges = [(lo - val, hi - val) for lo, hi in ranges]
-            case "acc", "=", val, "-", "acc":  # a = val - b  ->  b = val - a
-                ranges = [(val - hi, val - lo) for lo, hi in ranges]
-                ranges.reverse()
-            case "acc", "=", "acc", "+", val, "if", "acc", ">", cond:
+            case "acc", "=", a, op, b:
+                ranges = mutate(ranges, op, ({a, b} - {"acc"}).pop())
+            case "acc", "=", a, op, b, "if", "acc", ">", cond:
                 # Either we mutate the values (contraining the result to be `> cond`)
                 # or we reuse the existing values (constaining the result to be `<= cond`).
-                over_ranges = [(lo - val, hi - val) for lo, hi in ranges]
-                over_ranges = [
-                    (max(lo, cond + 1), hi) for lo, hi in over_ranges
+                mutated_range = mutate(ranges, op, ({a, b} - {"acc"}).pop())
+                mutated_range = [
+                    (max(lo, cond + 1), hi) for lo, hi in mutated_range
                     if hi > cond
                 ]
-                under_ranges = [
+                clamped_range = [
                     (lo, min(hi, cond)) for lo, hi in ranges
                     if lo <= cond
                 ]
-                ranges = sorted(over_ranges + under_ranges)
-            case "acc", "=", val, "-", "acc", "if", "acc", ">", cond:
-                over_ranges = [(val - hi, val - lo) for lo, hi in ranges]
-                over_ranges = [
-                    (max(lo, cond + 1), hi) for lo, hi in over_ranges
-                    if hi > cond
-                ]
-                under_ranges = [
-                    (lo, min(hi, cond)) for lo, hi in ranges
-                    if lo <= cond
-                ]
-                ranges = sorted(over_ranges + under_ranges)
-            case "acc", "=", "acc", "+", val, "if", "acc", "<", cond:
-                under_ranges = [(lo - val, hi - val) for lo, hi in ranges]
-                under_ranges = [
-                    (lo, min(hi, cond - 1)) for lo, hi in under_ranges
+                ranges = sorted(mutated_range + clamped_range)
+            case "acc", "=", a, op, b, "if", "acc", "<", cond:
+                mutated_range = mutate(ranges, op, ({a, b} - {"acc"}).pop())
+                mutated_range = [
+                    (lo, min(hi, cond - 1)) for lo, hi in mutated_range
                     if lo < cond
                 ]
-                over_ranges = [
+                clamped_range = [
                     (max(lo, cond), hi) for lo, hi in ranges
                     if hi >= cond
                 ]
-                ranges = sorted(over_ranges + under_ranges)
-            case "acc", "=", val, "-", "acc", "if", "acc", "<", cond:
-                under_ranges = [(val - hi, val - lo) for lo, hi in ranges]
-                under_ranges = [
-                    (lo, min(hi, cond - 1)) for lo, hi in under_ranges
-                    if lo < cond
-                ]
-                over_ranges = [
-                    (max(lo, cond), hi) for lo, hi in ranges
-                    if hi >= cond
-                ]
-                ranges = sorted(over_ranges + under_ranges)
+                ranges = sorted(clamped_range + mutated_range)
+            case _:
+                raise ValueError(f"Unhandled {line}")
 
+        # Combine adjacent or overlapping ranges.
         combined = []
         (rlo, rhi), *rest = ranges
         for lo, hi in rest:
@@ -86,6 +72,7 @@ def solve(data: list[str | int], part: int) -> int:
                 rlo, rhi = lo, hi
         combined.append((rlo, rhi))
         ranges = combined
+
     return sum(b -a + 1 for a, b in ranges)
 
 
