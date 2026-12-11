@@ -15,6 +15,11 @@ POINTS = {
     "L": {(0, -1), ( 1,  0)},
     "J": {(0, -1), (-1,  0)},
 }
+DRAW = dict(zip("-|FLJ7", "─│┌└┘┐"))
+INCOMING = {
+    shape: {(-dx, -dy) for dx, dy in directions}
+    for shape, directions in POINTS.items()
+}
 # In direction to out direction.
 TRANSFORMS = {
     shape: {
@@ -55,15 +60,20 @@ PRINT_TIME = {
     "J": 13,
 }
 
+def draw(data):
+    for y in range(h):
+        print("".join(DRAW.get(data[x,y], data[x,y]) for x in range(w)))
+    print()
 
-def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[tuple[int, int]]) -> Map:
+
+def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[tuple[int, int]], part) -> Map:
     """Fill in what can be deduced with certainty in the grid."""
     data = data.copy()
     while explore:
         changed = set()
         for x, y in explore:
-            known = {True: 0, False: 0}
-            connects = {True: set(), False: set()}
+            known = {True: 0, False: 0, None: 0}
+            connects = {True: set(), False: set(), None: set()}
             neighbors = []
             conns = set()
             for dx, dy in DIRECTIONS:
@@ -72,7 +82,10 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[
                 if char == "#":
                     known[False] += 1
                     connects[False].add((dx, dy))
-                elif char != ".":
+                elif char == ".":
+                    known[None] += 1
+                    connects[None].add((dx, dy))
+                else:
                     c = char in INBOUND[dx, dy]
                     known[c] += 1
                     connects[c].add((dx, dy))
@@ -83,6 +96,37 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[
                 conns = frozenset(DIRECTIONS - connects[False])
             elif known[True] == 2:
                 conns = frozenset(connects[True])
+            elif part == 2 and known[True] == 1:
+                dx, dy = connects[True].copy().pop()
+                side_a = x + dx, y + dy  # known
+                loop = aoc.dsu_find(dsu, side_a)
+                assert known[None] > 0, known
+                # We have one known incoming trace `k` and some unknown neighbors.
+                # For each neighbor, `n`, check their neighbors, `m`.
+                # If `n` has one `m` and it is connected to `k`, then connecting `k`-here-`n` creates a loop.
+                # If this is not the last cell, loops are invalid and we can discard `n`.
+                # If we discard all-but-one `n`, we have one incoming and only one valid outgoing, which gives us this cell.
+        
+                def viable(x, y):
+                    """A position is only viable if it does not create a loop ... and isn't part of some other trace."""
+                    connects = 0
+                    for dx, dy in DIRECTIONS:
+                        n = x + dx, y + dy
+                        if (dx, dy) in INCOMING.get(data.get((x + dx, y + dy), None), []):
+                            if aoc.dsu_find(dsu, n) == loop:
+                                return False
+                            connects += 1
+                    return connects < 2
+
+                viable_options = {
+                    (dx, dy)
+                    for dx, dy in connects[None]
+                    if viable(x + dx, y + dy)
+                }
+                if len(viable_options) == 1:
+                    conns = frozenset(connects[True] | viable_options)
+                else:
+                    continue
             else:
                 continue
 
@@ -91,6 +135,7 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[
 
                 # Loop detection. Loops are invalid if there are unsolved traces.
                 if len(neighbors) == 2 and aoc.dsu_find(dsu, neighbors[0]) == aoc.dsu_find(dsu, neighbors[1]) and "." in data.values():
+                    assert False
                     return None
 
                 for n in neighbors:
@@ -98,6 +143,8 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[
 
                 changed.update({n for n in aoc.neighbors_t(x, y)})
         explore = {i for i in changed if data.get(i) == "."}
+        if not explore and part == 2:
+            explore = {pos for pos, char in data.items() if char == "."}
 
     return data
 
@@ -148,7 +195,7 @@ def solve_missing(data: Map, dsu) -> Map:
                 n for n in aoc.neighbors_t(x, y)
                 if n in data and data[n] == "."
             }
-            filled_data = fill_deduced(data, to_explore, fdsu)
+            filled_data = fill_deduced(data, to_explore, fdsu, 2)
             if filled_data is None:
                 continue
 
@@ -178,8 +225,11 @@ def solve(data: aoc.Map, part: int) -> int:
 
     explore = {pos for pos, char in data.items() if char == "."}
     dsu = make_dsu(data)
-    data = fill_deduced(data, explore, dsu)
+    data = fill_deduced(data, explore, dsu, 1)
     if part == 2:
+        explore = {pos for pos, char in data.items() if char == "."}
+        data = fill_deduced(data, explore, dsu, 2)
+    if part == 3:
         data = solve_missing(data, dsu)
 
     return sum(
