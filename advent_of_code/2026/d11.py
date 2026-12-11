@@ -3,22 +3,23 @@
 import operator
 from lib import aoc
 
+OPS = {"+": operator.add, "-": operator.sub, "<": operator.lt, ">": operator.gt}
+
+
 def solve(data: list[str | int], part: int) -> int:
     acc = 2026
+
     if part == 1:
         for line in data:
-            if "+" in line:
-                op, operand = operator.add, line[4]
-            else:
-                op, operand = operator.sub, line[2]
-            if "if" in line:
-                cond_var = line[-1]
-                cond = operator.gt if ">" in line else operator.lt
-            else:
-                cond_var = acc
-                cond = operator.eq
-            if cond(acc, cond_var):
-                acc = op(operand, acc)
+            match line:
+                case "acc", "=", a, op, b:
+                    val = ({a, b} - {"acc"}).pop()
+                    acc = OPS[op](val, acc)
+                case "acc", "=", a, op, b, "if", "acc", comp, cond:
+                    val = ({a, b} - {"acc"}).pop()
+                    if OPS[comp](acc, cond):
+                        acc = OPS[op](val, acc)
+
         return acc
 
     def mutate(ranges: list[tuple[int, int]], op: str, val: int) -> list[tuple[int, int]]:
