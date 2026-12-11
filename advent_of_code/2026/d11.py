@@ -1,22 +1,9 @@
 #!/bin/python
-"""Advent of Code, 2026 Day N: ${title}."""
-from __future__ import annotations
-
-import collections
-import functools
-import itertools
-import logging
-import math
+"""Advent of Code, 2026 Day 11: Sprawling Warehouse."""
 import operator
-import re
-
 from lib import aoc
 
-log = logging.info
-
-DEBUG = True
-
-def solve(data: str, part: int) -> int:
+def solve(data: list[str | int], part: int) -> int:
     if part == 1:
         acc = 2026
         for line in data:
@@ -24,17 +11,18 @@ def solve(data: str, part: int) -> int:
                 op, operand = operator.add, line[4]
             else:
                 op, operand = operator.sub, line[2]
-            cond_var = line[-1] if "if" in line else None
-            cond = operator.gt if ">" in line else operator.lt if "<" in line else None
-            if cond is None:
-                acc = op(operand, acc)
-            elif cond(acc, cond_var):
+            if "if" in line:
+                cond_var = line[-1]
+                cond = operator.gt if ">" in line else operator.lt
+            else:
+                cond_var = acc
+                cond = operator.eq
+            if cond(acc, cond_var):
                 acc = op(operand, acc)
         return acc
 
     ranges = [[2026, 2026]]
-    print(ranges)
-    for idx, line in enumerate(data[::-1]):
+    for line in data[::-1]:
         match line:
             case "acc", "=", "acc", "+", val:  # a = b + val  ->  b = a - val
                 ranges = [(lo - val, hi - val) for lo, hi in ranges]
@@ -42,6 +30,8 @@ def solve(data: str, part: int) -> int:
                 ranges = [(val - hi, val - lo) for lo, hi in ranges]
                 ranges.reverse()
             case "acc", "=", "acc", "+", val, "if", "acc", ">", cond:
+                # Either we mutate the values (contraining the result to be `> cond`)
+                # or we reuse the existing values (constaining the result to be `<= cond`).
                 over_ranges = [(lo - val, hi - val) for lo, hi in ranges]
                 over_ranges = [
                     (max(lo, cond + 1), hi) for lo, hi in over_ranges
@@ -76,8 +66,6 @@ def solve(data: str, part: int) -> int:
                 ranges = sorted(over_ranges + under_ranges)
             case "acc", "=", val, "-", "acc", "if", "acc", "<", cond:
                 under_ranges = [(val - hi, val - lo) for lo, hi in ranges]
-                if idx == 1:
-                    print("pot under", under_ranges)
                 under_ranges = [
                     (lo, min(hi, cond - 1)) for lo, hi in under_ranges
                     if lo < cond
@@ -86,12 +74,8 @@ def solve(data: str, part: int) -> int:
                     (max(lo, cond), hi) for lo, hi in ranges
                     if hi >= cond
                 ]
-                if idx == 1:
-                    print("over", over_ranges)
-                    print("under", under_ranges)
                 ranges = sorted(over_ranges + under_ranges)
-        print(idx, line)
-        print("raw", ranges)
+
         combined = []
         (rlo, rhi), *rest = ranges
         for lo, hi in rest:
@@ -101,12 +85,8 @@ def solve(data: str, part: int) -> int:
                 combined.append((rlo, rhi))
                 rlo, rhi = lo, hi
         combined.append((rlo, rhi))
-        print("combined", combined)
         ranges = combined
     return sum(b -a + 1 for a, b in ranges)
-
-
-
 
 
 SAMPLE = """\
