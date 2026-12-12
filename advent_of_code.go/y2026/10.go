@@ -3,7 +3,6 @@ package y2026
 import (
 	"cmp"
 	"container/heap"
-	"fmt"
 	"isaacgood.com/aoc/helpers"
 	"maps"
 	"math"
@@ -12,12 +11,16 @@ import (
 	"strings"
 )
 
+// Four cardinal directions.
 var directions = [][2]int{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}
 
 // Day10 solves 2026/10.
 type Day10 struct {
 	maps []helpers.ParseCoords
+	seen map[int]bool
 }
+
+// v---------------- Priority Queue ----------------v
 
 type d10QItem struct {
 	steps    int
@@ -27,19 +30,14 @@ type d10QItem struct {
 	index int // The index of the item in the heap.
 }
 
-func (d d10QItem) String() string {
-	return fmt.Sprintf("%2d s:%2d => %v", d.priority, d.steps, d.robots)
-}
-
+// heapq
 type d10Queue []*d10QItem
 
 func (q d10Queue) Len() int { return len(q) }
 func (q d10Queue) Less(i, j int) bool {
-	if q[i].priority == q[j].priority {
-		return q[i].steps < q[j].steps
-	}
-	return q[i].priority < q[j].priority
+	return cmp.Or(cmp.Compare(q[i].priority, q[j].priority), cmp.Compare(q[i].steps, q[j].steps)) < 0
 }
+
 func (q d10Queue) Swap(i, j int) {
 	q[i], q[j] = q[j], q[i]
 	q[i].index = i
@@ -57,12 +55,13 @@ func (q *d10Queue) Pop() any {
 	old := *q
 	n := len(old)
 	item := old[n-1]
-	old[n-1] = nil  // don't stop the GC from reclaiming the item eventually
-	item.index = -1 // for safety
 	*q = old[0 : n-1]
 	return item
 }
 
+// ^---------------- Priority Queue ----------------^
+
+// Split the input into blocks and parse each block as a map.
 func (p *Day10) Parse(data string) {
 	if p.maps != nil {
 		return
@@ -74,6 +73,8 @@ func (p *Day10) Parse(data string) {
 	}
 }
 
+// BFS, compare the distance from the shelter to every location.
+// Used for the f() function of A*.
 func (p *Day10) bfs(c helpers.ParseCoords) map[[2]int]int {
 	distances := make(map[[2]int]int, c.Height*c.Width)
 	for y := range c.Height {
@@ -107,53 +108,60 @@ func (p *Day10) bfs(c helpers.ParseCoords) map[[2]int]int {
 	return distances
 }
 
+// Hash robots and track if we've seen it.
+func (p *Day10) isNew(robots [][2]int) bool {
+	var hash int
+	for _, robot := range robots {
+		hash = hash*10000 + robot[0]*100 + robot[1]
+	}
+	seen := p.seen[hash]
+	p.seen[hash] = true
+	return !seen
+}
+
+// Push to the queue; implements f() via BFS distances.
+func (p *Day10) queue(q *d10Queue, bfs map[[2]int]int, robots [][2]int, steps int) {
+	var rank int
+	for _, robot := range robots {
+		rank = max(rank, bfs[robot])
+	}
+
+	heap.Push(q, &d10QItem{
+		steps:    steps,
+		robots:   robots,
+		priority: steps + rank,
+	})
+}
+
 // Solve returns the solution for one part.
 func (p *Day10) Solve(part int) string {
-
-	out := 1
+	product := 1
 	for _, block := range p.maps {
-		var sum int
 		bfs := p.bfs(block)
+
+		var sum int
 		if part == 1 {
 			for coord := range block.Coords['@'] {
 				sum += bfs[coord]
 			}
-			out *= sum
+			product *= sum
 			continue
 		}
 
+		p.seen = make(map[int]bool)
 		robots := slices.Collect(maps.Keys(block.Coords['@']))
 		shelters := slices.Collect(maps.Keys(block.Coords['S']))
 		slices.SortFunc(robots, func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) })
 		slices.SortFunc(shelters, func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) })
 
-		fp := func(i [][2]int) int {
-			var o int
-			for _, j := range i {
-				o = o*10000 + j[0]*100 + j[1]
-			}
-			return o
-		}
-		f := func(i [][2]int) int {
-			var o int
-			for _, j := range i {
-				o = max(o, bfs[j])
-			}
-			return o
-		}
-		seen := map[int]bool{fp(robots): true}
-
 		q := &d10Queue{}
 		heap.Init(q)
-		heap.Push(q, &d10QItem{
-			steps:    0,
-			robots:   robots,
-			priority: 0,
-		})
+		p.isNew(robots)
+		p.queue(q, bfs, robots, 0)
 		for q.Len() != 0 {
 			i := heap.Pop(q).(*d10QItem)
 			if slices.Equal(i.robots, shelters) {
-				out *= i.steps
+				product *= i.steps
 				break
 			}
 			steps := i.steps + 1
@@ -166,20 +174,13 @@ func (p *Day10) Solve(part int) string {
 					}
 					robots = append(robots, n)
 				}
-				fp_ := fp(robots)
-				if seen[fp_] {
-					continue
+				if p.isNew(robots) {
+					p.queue(q, bfs, robots, steps)
 				}
-				seen[fp_] = true
-				heap.Push(q, &d10QItem{
-					steps:    steps,
-					robots:   robots,
-					priority: steps + f(robots),
-				})
 			}
 		}
 	}
-	return strconv.Itoa(out)
+	return strconv.Itoa(product)
 }
 
 func init() {
