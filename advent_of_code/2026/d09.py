@@ -6,7 +6,6 @@ import itertools
 from lib import aoc
 
 Map = dict[tuple[int, int], str]
-
 POINTS = {
     "|": {(0,  1), ( 0, -1)},
     "-": {(1,  0), (-1,  0)},
@@ -15,60 +14,43 @@ POINTS = {
     "L": {(0, -1), ( 1,  0)},
     "J": {(0, -1), (-1,  0)},
 }
-DRAW = dict(zip("-|FLJ7", "─│┌└┘┐"))
-INCOMING = {
-    shape: {(-dx, -dy) for dx, dy in directions}
-    for shape, directions in POINTS.items()
-}
-# In direction to out direction.
-TRANSFORMS = {
-    shape: {
-        (-in_x, -in_y): (out_x, out_y)
-        for (in_x, in_y), (out_x, out_y) in itertools.permutations(outs)
-    }
-    for shape, outs in POINTS.items()
-}
-
+INCOMING = {shape: {(-dx, -dy) for dx, dy in directions} for shape, directions in POINTS.items()}
 
 # If we have exactly two connected neighbors, that dictates a specific wire for this cell.
-NEIGHBORS_DICTATE = {
-    frozenset(outs): shape
-    for shape, outs in POINTS.items()
-}
-# All shapes
-SHAPES = set(POINTS)
-
-# Four directions.
-DIRECTIONS = {j for i in POINTS.values() for j in i}
+NEIGHBORS_DICTATE = {frozenset(outs): shape for shape, outs in POINTS.items()}
+DIRECTIONS = set(aoc.FOUR_DIRECTIONS_T)
 # Which shaped connect based on inbound direction.
-INBOUND = {
-    direction: {shape for shape in TRANSFORMS if direction in TRANSFORMS[shape]}
-    for direction in DIRECTIONS
-}
-# Which shapes connect based on an outbound direction.
-OUTBOUND = {
-    direction: {shape for shape in TRANSFORMS if direction in TRANSFORMS[shape].values()}
-    for direction in DIRECTIONS
-}
+INBOUND = {(0, 1): set("L|J"), (1, 0): set("7-J"), (-1, 0): set("F-L"), (0, -1): set("F|7")}
+PRINT_TIME = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}
+DRAW_CHAR = dict(zip("-|FLJ7", "─│┌└┘┐"))
 
-PRINT_TIME = {
-    "|": 2,
-    "-": 3,
-    "F": 5,
-    "7": 7,
-    "L": 11,
-    "J": 13,
-}
 
-def draw(data):
+def draw(data: Map, h: int, w: int) -> None:
+    """Draw the map with pretty chars."""
     for y in range(h):
-        print("".join(DRAW.get(data[x,y], data[x,y]) for x in range(w)))
+        print("".join(DRAW_CHAR.get(data[x,y], data[x,y]) for x in range(w)))
     print()
 
 
-def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[tuple[int, int]], part) -> Map:
-    """Fill in what can be deduced with certainty in the grid."""
-    data = data.copy()
+def make_dsu(data: Map) -> aoc.DisjointSet:
+    """Create and populate a DSU of connected traces."""
+    dsu = aoc.DisjointSet[tuple[int, int]]()
+    for pos, char in data.items():
+        if char not in "#":
+            aoc.dsu_make_set(dsu, pos)
+    for (x, y), char in data.items():
+        for dx, dy in POINTS.get(char, []):
+            n = x + dx, y + dy
+            if data[n] != ".":
+                aoc.dsu_union(dsu, n, (x, y))
+    return dsu
+
+
+def solve(data: aoc.Map, part: int) -> int:
+    data = data.chars
+    explore = {pos for pos, char in data.items() if char == "."}
+    dsu = make_dsu(data)
+
     while explore:
         changed = set()
         for x, y in explore:
@@ -92,15 +74,14 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[
                     if c:
                         neighbors.append(n)
 
-            if known[False] == 2:
+            if len(connects[False]) == 2:
                 conns = frozenset(DIRECTIONS - connects[False])
-            elif known[True] == 2:
+            elif len(connects[True]) == 2:
                 conns = frozenset(connects[True])
-            elif part == 2 and known[True] == 1:
+            elif part == 2 and len(connects[True]) == 1:
                 dx, dy = connects[True].copy().pop()
                 side_a = x + dx, y + dy  # known
                 loop = aoc.dsu_find(dsu, side_a)
-                assert known[None] > 0, known
                 # We have one known incoming trace `k` and some unknown neighbors.
                 # For each neighbor, `n`, check their neighbors, `m`.
                 # If `n` has one `m` and it is connected to `k`, then connecting `k`-here-`n` creates a loop.
@@ -132,12 +113,6 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[
 
             if conns in NEIGHBORS_DICTATE:
                 data[x, y] = NEIGHBORS_DICTATE[conns]
-
-                # Loop detection. Loops are invalid if there are unsolved traces.
-                if len(neighbors) == 2 and aoc.dsu_find(dsu, neighbors[0]) == aoc.dsu_find(dsu, neighbors[1]) and "." in data.values():
-                    assert False
-                    return None
-
                 for n in neighbors:
                     aoc.dsu_union(dsu, n, (x, y))
 
@@ -145,92 +120,6 @@ def fill_deduced(data: Map, explore: set[tuple[int, int]], dsu: aoc.DisjointSet[
         explore = {i for i in changed if data.get(i) == "."}
         if not explore and part == 2:
             explore = {pos for pos, char in data.items() if char == "."}
-
-    return data
-
-
-def solve_missing(data: Map, dsu) -> Map:
-    """Recursively fill in unknowns on the circuit."""
-    if "." not in data.values():
-        return data
-
-    for (x, y), char in data.items():
-        if char != ".":
-            continue
-
-        options = SHAPES.copy()
-        for (dx, dy), give in OUTBOUND.items():
-            char = data.get((x + dx, y + dy), "#")
-            if char != ".":
-                got = char != "#" and char in INBOUND[dx, dy]
-                if got:
-                    options &= give
-                else:
-                    options -= give
-
-        if not options:
-            return None
-
-        # Arbitrary pruning
-        if len(options) > 2:
-            continue
-        for char in options:
-            data[x, y] = char
-            fdsu = dsu.copy()
-
-
-            ns = [
-                (x + dx, y + dy)
-                for dx, dy in POINTS[char]
-                if data[x + dx, y + dy] != "."
-            ]
-            # Loop detection
-            if len(ns) == 2 and aoc.dsu_find(fdsu, ns[0]) == aoc.dsu_find(fdsu, ns[1]) and "." in data.values():
-                return None, None
-            for n in ns:
-                aoc.dsu_union(fdsu, n, (x, y))
-
-
-            to_explore = {
-                n for n in aoc.neighbors_t(x, y)
-                if n in data and data[n] == "."
-            }
-            filled_data = fill_deduced(data, to_explore, fdsu, 2)
-            if filled_data is None:
-                continue
-
-            solution = solve_missing(filled_data, fdsu)
-            if solution is not None:
-                return solution
-        return None
-
-
-def make_dsu(data):
-    dsu = {}
-    for pos, char in data.items():
-        if char not in "#":
-            aoc.dsu_make_set(dsu, pos)
-    for (x, y), char in data.items():
-        if char in "#.":
-            continue
-        for dx, dy in POINTS[char]:
-            n = x + dx, y + dy
-            if data[n] != ".":
-                aoc.dsu_union(dsu, n, (x, y))
-    return dsu
-
-
-def solve(data: aoc.Map, part: int) -> int:
-    data = data.chars
-
-    explore = {pos for pos, char in data.items() if char == "."}
-    dsu = make_dsu(data)
-    data = fill_deduced(data, explore, dsu, 1)
-    if part == 2:
-        explore = {pos for pos, char in data.items() if char == "."}
-        data = fill_deduced(data, explore, dsu, 2)
-    if part == 3:
-        data = solve_missing(data, dsu)
 
     return sum(
         PRINT_TIME.get(c, 0) * (1 + y + 1000 * x)
