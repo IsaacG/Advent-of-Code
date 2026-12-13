@@ -2,6 +2,7 @@ package y2026
 
 import (
 	"isaacgood.com/aoc/helpers"
+	"strconv"
 )
 
 // DayNN solves 2026/NN.
