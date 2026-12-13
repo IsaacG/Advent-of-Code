@@ -3,6 +3,7 @@
 
 import collections
 import heapq
+import math
 
 from lib import aoc
 
@@ -35,13 +36,20 @@ def solve(data: list[aoc.Map], part: int) -> int:
         if part == 1:
             out *= sum(distance[robot] for distance, robot in zip(step_map, robots))
         else:
-            todo = collections.deque()
-            todo = []
-            heapq.heappush(todo, (0, 0, robots))
-            seen = {robots}
+            def cost(positions):
+                return max(distances[position] for position, distances in zip(positions, step_map))
 
-            while todo:
-                _, steps, robots = heapq.heappop(todo)
+            todo = collections.defaultdict(list)
+            min_cost = cost(robots)
+            todo[min_cost].append((0, robots))
+            best_to_state = {}
+            seen = set()
+
+            while True:
+                while not todo[min_cost]:
+                    min_cost += 1
+                steps, robots = todo[min_cost].pop()
+                seen.add(robots)
                 if all(a == b for a, b in zip(robots, shelters)):
                     out *= steps
                     break
@@ -50,9 +58,10 @@ def solve(data: list[aoc.Map], part: int) -> int:
                     new_positions = tuple(n if (n := (x + dx, y + dy)) in spaces else (x, y) for x, y in robots)
                     if new_positions in seen:
                         continue
-                    seen.add(new_positions)
-                    cost = max(distances[position] for position, distances in zip(new_positions, step_map))
-                    heapq.heappush(todo, (cost + steps, steps, new_positions))
+                    if steps > best_to_state.get(new_positions, math.inf):
+                        continue
+                    best_to_state[new_positions] = steps
+                    todo[cost(new_positions) + steps].append((steps, new_positions))
 
     return out
 
