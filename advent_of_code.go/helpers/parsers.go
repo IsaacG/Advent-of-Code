@@ -5,6 +5,8 @@ import (
 	"strings"
 )
 
+type CoordMap map[rune]map[[2]int]bool
+
 func ParseOneNumber(data string) int {
 	return Atoi(data)
 }
@@ -50,7 +52,7 @@ func ParseMultiWordsPerLine(data string) [][]string {
 	return words
 }
 
-func ParseCharCoords(data string) map[rune]map[[2]int]bool {
+func ParseCharCoords(data string) CoordMap {
 	c := make(map[rune]map[[2]int]bool)
 	for y, line := range strings.Split(data, "\n") {
 		for x, char := range line {
@@ -191,7 +193,7 @@ func (p *ParseNumbers) Parse(data string) {
 }
 
 type ParseCoords struct {
-	Coords map[rune]map[[2]int]bool
+	Coords CoordMap
 	CharAt map[[2]int]rune
 	Width  int
 	Height int
