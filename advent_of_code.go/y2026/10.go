@@ -2,7 +2,6 @@ package y2026
 
 import (
 	"cmp"
-	"container/heap"
 	"isaacgood.com/aoc/helpers"
 	"maps"
 	"math"
@@ -17,49 +16,7 @@ var directions = [][2]int{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}
 // Day10 solves 2026/10.
 type Day10 struct {
 	maps []helpers.ParseCoords
-	seen map[int]bool
 }
-
-// v---------------- Priority Queue ----------------v
-
-type d10QItem struct {
-	steps    int
-	robots   [][2]int
-	priority int // The priority of the item in the queue.
-	// The index is needed by update and is maintained by the heap.Interface methods.
-	index int // The index of the item in the heap.
-}
-
-// heapq
-type d10Queue []*d10QItem
-
-func (q d10Queue) Len() int { return len(q) }
-func (q d10Queue) Less(i, j int) bool {
-	return cmp.Or(cmp.Compare(q[i].priority, q[j].priority), cmp.Compare(q[i].steps, q[j].steps)) < 0
-}
-
-func (q d10Queue) Swap(i, j int) {
-	q[i], q[j] = q[j], q[i]
-	q[i].index = i
-	q[j].index = j
-}
-
-func (q *d10Queue) Push(x any) {
-	n := len(*q)
-	item := x.(*d10QItem)
-	item.index = n
-	*q = append(*q, item)
-}
-
-func (q *d10Queue) Pop() any {
-	old := *q
-	n := len(old)
-	item := old[n-1]
-	*q = old[0 : n-1]
-	return item
-}
-
-// ^---------------- Priority Queue ----------------^
 
 // Split the input into blocks and parse each block as a map.
 func (p *Day10) Parse(data string) {
@@ -108,31 +65,6 @@ func (p *Day10) bfs(c helpers.ParseCoords) map[[2]int]int {
 	return distances
 }
 
-// Hash robots and track if we've seen it.
-func (p *Day10) isNew(robots [][2]int) bool {
-	var hash int
-	for _, robot := range robots {
-		hash = hash*10000 + robot[0]*100 + robot[1]
-	}
-	seen := p.seen[hash]
-	p.seen[hash] = true
-	return !seen
-}
-
-// Push to the queue; implements f() via BFS distances.
-func (p *Day10) queue(q *d10Queue, bfs map[[2]int]int, robots [][2]int, steps int) {
-	var rank int
-	for _, robot := range robots {
-		rank = max(rank, bfs[robot])
-	}
-
-	heap.Push(q, &d10QItem{
-		steps:    steps,
-		robots:   robots,
-		priority: steps + rank,
-	})
-}
-
 // Solve returns the solution for one part.
 func (p *Day10) Solve(part int) string {
 	product := 1
@@ -148,34 +80,61 @@ func (p *Day10) Solve(part int) string {
 			continue
 		}
 
-		p.seen = make(map[int]bool)
-		robots := slices.Collect(maps.Keys(block.Coords['@']))
-		shelters := slices.Collect(maps.Keys(block.Coords['S']))
-		slices.SortFunc(robots, func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) })
-		slices.SortFunc(shelters, func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) })
+		sortFunc := func(a, b [2]int) int { return cmp.Compare(a[0], b[0]) }
+		start := slices.SortedFunc(maps.Keys(block.Coords['@']), sortFunc)
+		shelters := slices.SortedFunc(maps.Keys(block.Coords['S']), sortFunc)
 
-		q := &d10Queue{}
-		heap.Init(q)
-		p.isNew(robots)
-		p.queue(q, bfs, robots, 0)
-		for q.Len() != 0 {
-			i := heap.Pop(q).(*d10QItem)
-			if slices.Equal(i.robots, shelters) {
-				product *= i.steps
+		goal := func(robots [][2]int) bool { return slices.Equal(robots, shelters) }
+		h := func(robots [][2]int) int {
+			var score int
+			for _, robot := range robots {
+				score = max(score, bfs[robot])
+			}
+			return score
+		}
+		hash := func(robots [][2]int) uint64 {
+			var hash uint64
+			for _, robot := range robots {
+				hash = hash*10000 + uint64(robot[0])*100 + uint64(robot[1])
+			}
+			return hash
+		}
+
+		// f_score map combined with open set.
+		todo := make(map[int][][][2]int)
+		minScore := 0 + h(start)
+		todo[minScore] = append(todo[minScore], start)
+
+		// Best found steps to reach this state.
+		g_score := map[uint64]int{hash(start): 0}
+
+		for {
+			for len(todo[minScore]) == 0 { minScore++ }
+			// Pop state
+			robots := todo[minScore][0]
+			todo[minScore] = todo[minScore][1:]
+			steps := g_score[hash(robots)]
+			if goal(robots) {
+				product *= steps
 				break
 			}
-			steps := i.steps + 1
+
+			steps++
 			for _, d := range directions {
-				var robots [][2]int
-				for _, r := range i.robots {
+				// Neighboring states
+				var nextRobots [][2]int
+				for _, r := range robots {
 					n := [2]int{r[0] + d[0], r[1] + d[1]}
 					if block.CharAt[n] == '#' {
 						n = r
 					}
-					robots = append(robots, n)
+					nextRobots = append(nextRobots, n)
 				}
-				if p.isNew(robots) {
-					p.queue(q, bfs, robots, steps)
+				fp := hash(nextRobots)
+				if prior, ok := g_score[fp]; !ok || steps < prior {
+					g_score[fp] = steps
+					f := steps + h(nextRobots)
+					todo[f] = append(todo[f], nextRobots)
 				}
 			}
 		}

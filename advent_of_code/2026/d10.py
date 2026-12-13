@@ -31,38 +31,21 @@ def solve(data: list[aoc.Map], part: int) -> int:
     for block in data:
         spaces = block.coords["@"] | block.coords["S"] | block.coords["."]
         robots = tuple(sorted(block.coords["@"]))
-        shelters = sorted(block.coords["S"])
+        shelters = tuple(sorted(block.coords["S"]))
         step_map = distances(block, spaces, shelters)
         if part == 1:
             out *= sum(distance[robot] for distance, robot in zip(step_map, robots))
         else:
-            def cost(positions):
-                return max(distances[position] for position, distances in zip(positions, step_map))
-
-            todo = collections.defaultdict(list)
-            min_cost = cost(robots)
-            todo[min_cost].append((0, robots))
-            best_to_state = {}
-            seen = set()
-
-            while True:
-                while not todo[min_cost]:
-                    min_cost += 1
-                steps, robots = todo[min_cost].pop()
-                seen.add(robots)
-                if all(a == b for a, b in zip(robots, shelters)):
-                    out *= steps
-                    break
-                steps += 1
+            def transform(positions):
                 for dx, dy in aoc.FOUR_DIRECTIONS_T:
-                    new_positions = tuple(n if (n := (x + dx, y + dy)) in spaces else (x, y) for x, y in robots)
-                    if new_positions in seen:
-                        continue
-                    if steps > best_to_state.get(new_positions, math.inf):
-                        continue
-                    best_to_state[new_positions] = steps
-                    todo[cost(new_positions) + steps].append((steps, new_positions))
+                    yield tuple(n if (n := (x + dx, y + dy)) in spaces else (x, y) for x, y in positions)
 
+            out *= aoc.a_star(
+                start=robots,
+                goal=lambda x: x == shelters,
+                h=lambda x: max(distances[position] for position, distances in zip(x, step_map)),
+                transform=transform,
+            )
     return out
 
 

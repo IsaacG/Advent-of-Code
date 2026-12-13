@@ -290,6 +290,12 @@ class Map:
     def __sub__(self, key: str) -> set[tuple[int, int]]:
         return self.all_coords - self.coords[key]
 
+    def __str__(self) -> str:
+        lines = []
+        for y in range(self.height):
+            lines.append("".join(self.chars[x, y] for x in range(self.width)))
+        return "\n".join(lines)
+
     @property
     def size(self) -> int:
         if self.max_x != self.max_y:
@@ -420,6 +426,33 @@ def merge_disjoint_sets(sets: list[set[T]]) -> list[set[T]]:
         add_to_disjoint_sets(finalized, i)
     return finalized
 
+
+def a_star[T](
+    start: T,
+    goal: collections.abc.Callable[[T], bool],
+    h: collections.abc.Callable[[T], int],
+    transform: collections.abc.Callable[[T], collections.abc.Iterable[T]],
+):
+    cur_f = h(start)
+    todo = collections.defaultdict(list)
+    todo[cur_f].append(start)
+    best_found = {start: 0}
+
+    while todo:
+        while not todo[cur_f]:
+            del todo[cur_f]
+            cur_f += 1
+        state = todo[cur_f].pop()
+        steps = best_found[state]
+        if goal(state):
+            return steps
+
+        steps += 1
+        for next_state in transform(state):
+            if steps < best_found.get(next_state, math.inf):
+                best_found[next_state] = steps
+                rank = h(next_state) + steps
+                todo[rank].append(next_state)
 
 def show_pointers(sequence: str, start: int, end: int, msg: str | None = None) -> None:
     """Visually display pointers on a string sequence."""
