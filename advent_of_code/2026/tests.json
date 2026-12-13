@@ -14,5 +14,32 @@
         "193050"
       ]
     ]
+  },
+  "4": {
+    "2": [
+      [
+        2,
+        "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???",
+        "2"
+      ]
+    ]
+  },
+  "7": {
+    "2": [
+      [
+        2,
+        "A is at 10606,13707\nB is +17,-161 from A\nC is -91,+60 from D\nE is at 10379,13888\nG is +0,-0 from H\nSHOVEL is between F and C\nF is at 9960,13817\nD is between E and B",
+        "SHOVEL"
+      ]
+    ]
+  },
+  "11": {
+    "2": [
+      [
+        2,
+        "acc = acc + 48 if acc < 460\nacc = 1538 - acc\nacc = 2109 - acc if acc > 1055\nacc = acc + 513\nacc = acc + -8 if acc > 1554\nacc = 3937 - acc\nacc = 4773 - acc if acc > 2385\nacc = acc + 1 if acc > 2380\nacc = 4765 - acc if acc < 2382\nacc = acc + -1 if acc < 2384\nacc = 4769 - acc if acc < 2385\nacc = acc + -359",
+        "3545"
+      ]
+    ]
   }
 }
