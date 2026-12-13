@@ -1,7 +1,5 @@
 #!/bin/python
-"""Advent of Code, 2026 Day N: ${title}."""
-from __future__ import annotations
-
+"""Advent of Code, 2026 Day 7: Lava Flows."""
 import z3
 
 from lib import aoc
