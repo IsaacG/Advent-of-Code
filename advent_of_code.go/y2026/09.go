@@ -70,14 +70,12 @@ type Day09 struct {
 func (p *Day09) initDSU() {
 	p.dsu = make(DSU[[2]int])
 	for coord, r := range p.board {
-		if r == '#' {
-			continue
+		if r != '#' {
+			p.dsu.makeSet(coord)
 		}
-		p.dsu.makeSet(coord)
 	}
 	for coord, r := range p.board {
-		for dir := range outgoing[r] {
-			n := [2]int{coord[0] + dir[0], coord[1] + dir[1]}
+		for _, n := range Neighbors(coord, maps.Keys(outgoing[r])) {
 			if _, ok := incoming[p.board[n]]; ok {
 				p.dsu.merge(coord, n)
 			}
@@ -95,6 +93,7 @@ func (p *Day09) render() {
 	println()
 }
 
+// sides returns a map with the four directions bucketing by connection type (connects, no connection, unknown).
 func (p *Day09) sides(coord [2]int) map[int]map[[2]int]bool {
 	out := map[int]map[[2]int]bool{Connects: make(map[[2]int]bool), Noconn: make(map[[2]int]bool), Unknown: make(map[[2]int]bool)}
 	for _, dir := range directions {
@@ -113,6 +112,7 @@ func (p *Day09) sides(coord [2]int) map[int]map[[2]int]bool {
 	return out
 }
 
+// viableOption checks if a coord can be added without introducing a loop.
 func (p *Day09) viableOption(coord, loop [2]int) bool {
 	s := p.sides(coord)
 	switch len(s[Connects]) {
@@ -120,8 +120,7 @@ func (p *Day09) viableOption(coord, loop [2]int) bool {
 		return true
 	case 1:
 		var m [2]int
-		for dir2 := range s[Connects] {
-			m = [2]int{coord[0] + dir2[0], coord[1] + dir2[1]}
+		for _, m = range Neighbors(coord, maps.Keys(s[Connects])) {
 		}
 		return p.dsu.find(m) != loop
 	default:
@@ -129,6 +128,7 @@ func (p *Day09) viableOption(coord, loop [2]int) bool {
 	}
 }
 
+// determineTrace returns the missing value of a trace if it can be determined.
 func (p *Day09) determineTrace(coord [2]int, part int) (rune, bool) {
 	s := p.sides(coord)
 	if len(s[Noconn]) == 2 && len(s[Connects]) != 2 {
@@ -139,12 +139,11 @@ func (p *Day09) determineTrace(coord [2]int, part int) (rune, bool) {
 		}
 	} else if part == 2 && len(s[Connects]) == 1 {
 		var loop [2]int
-		for dir := range s[Connects] {
-			loop = p.dsu.find([2]int{coord[0] + dir[0], coord[1] + dir[1]})
+		for _, n := range Neighbors(coord, maps.Keys(s[Connects])) {
+			loop = p.dsu.find(n)
 		}
 		var viable [][2]int
-		for dir := range s[Unknown] {
-			n := [2]int{coord[0] + dir[0], coord[1] + dir[1]}
+		for dir, n := range Neighbors(coord, maps.Keys(s[Unknown])) {
 			if p.viableOption(n, loop) {
 				viable = append(viable, dir)
 			}
@@ -163,6 +162,7 @@ func (p *Day09) determineTrace(coord [2]int, part int) (rune, bool) {
 	return 'x', false
 }
 
+// time returns the print time of the board.
 func (p *Day09) time() int {
 	var s int
 	for coord, r := range p.board {
@@ -194,8 +194,7 @@ func (p *Day09) Solve(part int) string {
 					}
 				}
 				if part == 2 {
-					for dir := range outgoing[r] {
-						n := [2]int{coord[0] + dir[0], coord[1] + dir[1]}
+					for _, n := range Neighbors(coord, maps.Keys(outgoing[r])) {
 						if _, ok := outgoing[p.board[n]]; ok {
 							p.dsu.merge(coord, n)
 						}
