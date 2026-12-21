@@ -1,150 +1,86 @@
 #!/bin/python
-"""Advent of Code, 2026 Day N: ${title}."""
-from __future__ import annotations
+"""Advent of Code, 2026 Day 12: Unfathomable Workshop."""
 
 import collections
 import functools
 import heapq
-import itertools
-import logging
 import math
-import re
 
 from lib import aoc
 
-log = logging.info
-
-DEBUG = True
-
-REVERSE = {(x, y): (-x, -y) for x, y in aoc.FOUR_DIRECTIONS_T}
-MAX = 1_000_000_000_000_000_000
+MAX = math.inf
+Direction = tuple[int, int]
+Distances = dict[Direction, dict[Direction, int]]
 
 
+def mundane(room: aoc.Map) -> Distances:
+    """Return the distances as a nested map, direction in -> direction out -> steps."""
+    # Hard code: assume one door per wall, always centered.
+    doors = {
+        (+1, +0): (0, room.max_y // 2),
+        (-1, +0): (room.max_x, room.max_y // 2),
+        (+0, +1): (room.max_x // 2, 0),
+        (+0, -1): (room.max_x // 2, room.max_y),
+    }
+    door_direction_out = {door: (-x, -y) for (x, y), door in doors.items()}
+    # BFS
+    spaces = room.coords["."]
+    distances = collections.defaultdict(dict)
+    for start_direction, start_door in doors.items():
+        todo = collections.deque([(0, start_door)])
+        seen = {start_door}
+        while todo:
+            steps, pos = todo.popleft()
+            if pos in doors.values() and pos != start_door:
+                distances[start_direction][door_direction_out[pos]] = steps
+            steps += 1
+            for neighbor in aoc.neighbors_t(*pos):
+                if neighbor in spaces and neighbor not in seen:
+                    seen.add(neighbor)
+                    todo.append((steps, neighbor))
+    return distances
 
 
-def solve(data: str, part: int, testing) -> int:
+def solve(data: list[tuple[str, aoc.Map, aoc.Map]], part: int, testing: bool) -> int:
     templates = {name.split('"')[1]: (template, plan) for name, template, plan in data}
 
-    def render_r1(room):
-        d = templates[room][0]
-        for y in range(d.height):
-            rooms = [d.chars[x, y] for x in range(d.width)]
-            render_mundanes(rooms)
-
-
-    def render_mundanes(rooms):
-        line = []
-        for room in rooms:
-            line.append(aoc.COLOR_SOLID + (aoc.COLOR_EMPTY if (0,1) in distance(room, 0) else aoc.COLOR_SOLID) + aoc.COLOR_SOLID)
-        print("".join(line))
-
-        line = []
-        for room in rooms:
-            line.append((aoc.COLOR_EMPTY if (1,0) in distance(room, 0) else aoc.COLOR_SOLID) + " " + (aoc.COLOR_EMPTY if (-1,0) in distance(room, 0) else aoc.COLOR_SOLID))
-        print("".join(line))
-
-        line = []
-        for room in rooms:
-            line.append(aoc.COLOR_SOLID + (aoc.COLOR_EMPTY if (0,-1) in distance(room, 0) else aoc.COLOR_SOLID) + aoc.COLOR_SOLID)
-        print("".join(line))
-
-    @functools.cache
-    def mundane(room):
-        d = templates[room][1]
-        doors = {
-            (1, 0): next(pos for pos, char in d.chars.items() if char == "." and pos[0] == 0),
-            (-1, 0): next(pos for pos, char in d.chars.items() if char == "." and pos[0] == d.max_x),
-            (0, 1): next(pos for pos, char in d.chars.items() if char == "." and pos[1] == 0),
-            (0, -1): next(pos for pos, char in d.chars.items() if char == "." and pos[1] == d.max_y),
+    def one_expansion(room_name: str, expansions: int) -> Distances:
+        """Return the distances as a nested map, direction in -> direction out -> steps."""
+        room = templates[room_name][0]
+        # Hard code: assume one door per wall, always centered.
+        door_direction_in = {
+            (0, room.max_y // 2): (+1, +0),
+            (room.max_x, room.max_y // 2): (-1, +0),
+            (room.max_x // 2, 0): (+0, +1),
+            (room.max_x // 2, room.max_y): (+0, -1),
         }
-        spaces = d.coords["."]
-        distances = {i: {} for i in doors}
-        for start in doors:
-            todo = collections.deque()
-            todo.append((0, doors[start]))
-            seen = set()
-            while todo:
-                steps, pos = todo.popleft()
-                if pos in doors.values() and pos != doors[start]:
-                    n = next(i for i, j in doors.items() if pos == j)
-                    distances[start][n] = steps
-                steps += 1
-                for n in aoc.neighbors_t(*pos):
-                    if n in spaces and n not in seen:
-                        seen.add(n)
-                        todo.append((steps, n))
-        out = {}
-        for i, j in distances.items():
-            if not j:
-                continue
-            out[i] = {REVERSE[direction]: steps for direction, steps in j.items()}
-        return out
+        distances = collections.defaultdict(dict)
 
-    @functools.cache
-    def one_expansion(room, expansions):
-        d = templates[room][0]
-        # inbound
-        doors = {
-            (1, 0): [(0, y) for y in range(d.height) if (1, 0) in distance(d.chars[0, y], expansions)],
-            (-1, 0): [(d.max_x, y) for y in range(d.height) if (-1, 0) in distance(d.chars[d.max_x, y], expansions)],
-            (0, 1): [(x, 0) for x in range(d.width) if (0, 1) in distance(d.chars[x, 0], expansions)],
-            (0, -1): [(x, d.max_y) for x in range(d.width) if (0, -1) in distance(d.chars[x, d.max_y], expansions)],
-        }
-        if testing:
-            doors = {
-                (1, 0): [(0, 2)],
-                (-1, 0): [(4, 2)],
-                (0, 1): [(2, 0)],
-                (0, -1): [(2, 4)],
-            }
-        else:
-            for i in doors.values():
-                assert len(i) <= 1
-                if i:
-                    x, y = i[0]
-                    assert (x in {0, d.max_x} and y == d.max_y // 2) or (x == d.max_x // 2 and y in {0, d.max_y})
-        door_direction_in = {j: d for d, i in doors.items() for j in i}
-        door_direction_out = {i: REVERSE[d] for i, d in door_direction_in.items()}
-        out = collections.defaultdict(dict)
-
-        for start_pos, start_direction in door_direction_in.items():
-            distances = collections.defaultdict(dict)
-            todo = []
-            heapq.heappush(todo, (0, start_pos, start_direction))
+        # BFS with no loop prevention; single paths only.
+        for start_door, start_direction in door_direction_in.items():
+            todo: list[tuple[int, tuple[int, int], Direction]] = []
+            heapq.heappush(todo, (0, start_door, start_direction))
             while todo:
                 steps, pos, direction = heapq.heappop(todo)
-                if steps >= distances.get((pos, direction), MAX):
-                    continue
-                # print(f"{room=}: {start_pos=}, {start_direction=} to {pos=}, {direction=}: {steps=}")
-                for next_dir, additional_steps in distance(d.chars[pos], expansions).get(direction, {}).items():
-                    nsteps = steps + additional_steps + 1
-                    npos = pos[0] + next_dir[0], pos[1] + next_dir[1]
-                    if npos in d.chars:
-                        heapq.heappush(todo, (nsteps, npos, next_dir))
-                    elif nsteps < out[start_direction].get(next_dir, MAX):
-                        if testing and pos not in {(0, 2), (4, 2), (2, 0), (2, 4)}:
-                            continue
-                        out[start_direction][next_dir] = nsteps - 1
-                        # print(f"{room=}, Starting from {start_pos}, {nsteps=} to door {npos} facing {next_dir}")
-            for end_pos, end_direction in door_direction_out.items():
-                if (end_pos, end_direction) in distances:
-                        out[start_direction][end_direction] = distances[end_pos, end_direction]
-
-        return out
-
+                for next_dir, additional_steps in distance(room.chars[pos], expansions).get(direction, {}).items():
+                    # Steps from the start to the block exit ... and one more to step into the next block.
+                    next_steps = steps + additional_steps + 1
+                    next_pos = pos[0] + next_dir[0], pos[1] + next_dir[1]
+                    if next_pos in room.chars:
+                        heapq.heappush(todo, (next_steps, next_pos, next_dir))
+                    else:
+                        # Remove the final step into the next block. We just want steps to the exit.
+                        distances[start_direction][next_dir] = next_steps - 1
+        return distances
 
     @functools.cache
-    def distance(room, expansions):
+    def distance(room: str, expansions: int) -> Distances:
         if expansions == 0:
-            return mundane(room)
+            return mundane(templates[room][1])
 
         return one_expansion(room, expansions - 1)
 
-    for i in range(10):
-        print(i, distance("T", i)[1,0][1,0])
-    got = distance("T", 9)[1,0][1,0]
-    # assert got not in {28272851143562, 857610888794362, 26014233347891950, 29220522606713, 886356974759024}
-    return got
+    return distance("T", 9)[1,0][1,0]
 
 
 SAMPLE = """\
