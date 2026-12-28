@@ -433,10 +433,12 @@ def a_star[T](
     h: collections.abc.Callable[[T], int],
     transform: collections.abc.Callable[[T], collections.abc.Iterable[T]],
 ):
-    cur_f = h(start)
+    """A* search."""
+    g = 0
+    cur_f = h(start) + g
     todo = collections.defaultdict(list)
     todo[cur_f].append(start)
-    best_found = {start: 0}
+    best_found = {start: g}
 
     while todo:
         while not todo[cur_f]:
