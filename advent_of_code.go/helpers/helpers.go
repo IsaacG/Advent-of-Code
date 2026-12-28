@@ -216,3 +216,16 @@ func Abs(a int) int {
 	}
 	return a
 }
+
+// RenderCharMap draws out a map
+func RenderCharMap(data map[[2]int]rune, height, width int) {
+	for y := range height {
+		l := make([]rune, width)
+		for x := range width {
+			l[x] = data[[2]int{x, y}]
+		}
+		println(string(l))
+	}
+	println()
+}
+
