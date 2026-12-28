@@ -6,7 +6,6 @@ import pathlib
 import sys
 
 import click
-import requests
 from lxml import etree
 from lib import running
 
@@ -72,11 +71,10 @@ class Runner(running.Runner):
         test_file.write_text(json.dumps(tests, indent=2) + "\n")
         return examples_and_solutions
 
-    def submit_solution(self, year: int, day: int, solutions: list[int | str]) -> str:
+    def submit_solution(self, year: int, day: int, part: int, solutions: list[int | str]) -> str:
         session = self.session
         resp = session.get(f'https://adventofcode.com/{self.year}/day/{self.day}', force=True)
-        resp.raise_for_status()
-        et = etree.HTML(resp.text)
+        et = etree.HTML(resp)
 
         levels = et.xpath('//form/input[@name="level"]/@value')
         if not levels:
@@ -84,11 +82,11 @@ class Runner(running.Runner):
             return None
 
         level = levels[0]
-        resp = session.post(f'https://adventofcode.com/{self.year}/day/{self.day}/answer', data={'answer': solutions[-1], 'level': str(level)})
+        resp = session.post(f'https://adventofcode.com/{self.year}/day/{self.day}/answer', data={'answer': str(solutions), 'level': str(level)})
         resp.raise_for_status()
         et = etree.HTML(resp.content)
         output = ''.join(et.xpath('//main/article//text()'))
-        return f"Submitted solution {solutions[-1]} for level {level}.\n\nResponse:\n" + output
+        return f"Submitted solution {solutions} for level {level}.\n\nResponse:\n" + output, 0
 
 
 @click.command()
@@ -115,5 +113,7 @@ def main(day: int, year: int, check: bool, solve: bool, test: bool, submit: bool
 
 if __name__ == "__main__":
     main()
+    # import profile
+    # profile.run("main()", sort="time")
 
 # vim:ts=4:sw=4:expandtab
