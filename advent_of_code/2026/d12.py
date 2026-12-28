@@ -42,10 +42,13 @@ def mundane(room: aoc.Map) -> Distances:
 
 
 def solve(data: list[tuple[str, aoc.Map, aoc.Map]], part: int, testing: bool) -> int:
+    if part == 2:
+        return 0
     templates = {name.split('"')[1]: (template, plan) for name, template, plan in data}
 
     def one_expansion(room_name: str, expansions: int) -> Distances:
         """Return the distances as a nested map, direction in -> direction out -> steps."""
+        expansions -= 1
         room = templates[room_name][0]
         # Hard code: assume one door per wall, always centered.
         door_direction_in = {
@@ -78,7 +81,7 @@ def solve(data: list[tuple[str, aoc.Map, aoc.Map]], part: int, testing: bool) ->
         if expansions == 0:
             return mundane(templates[room][1])
 
-        return one_expansion(room, expansions - 1)
+        return one_expansion(room, expansions)
 
     return distance("T", 9)[1,0][1,0]
 
