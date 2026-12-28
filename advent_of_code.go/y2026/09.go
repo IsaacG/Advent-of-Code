@@ -83,16 +83,6 @@ func (p *Day09) initDSU() {
 	}
 }
 
-func (p *Day09) render() {
-	for y := range p.Height {
-		l := make([]rune, p.Width)
-		for x := range p.Width {
-			l[x] = draw[p.board[[2]int{x, y}]]
-		}
-	}
-	println()
-}
-
 // sides returns a map with the four directions bucketing by connection type (connects, no connection, unknown).
 func (p *Day09) sides(coord [2]int) map[int]map[[2]int]bool {
 	out := map[int]map[[2]int]bool{Connects: make(map[[2]int]bool), Noconn: make(map[[2]int]bool), Unknown: make(map[[2]int]bool)}

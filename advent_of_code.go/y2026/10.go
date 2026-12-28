@@ -10,9 +10,6 @@ import (
 	"strings"
 )
 
-// Four cardinal directions.
-var directions = [][2]int{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}
-
 // Day10 solves 2026/10.
 type Day10 struct {
 	maps []helpers.ParseCoords
